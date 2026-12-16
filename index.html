@@ -1193,6 +1193,50 @@
 
   function isObj(o) { return o !== null && typeof o === "object"; }
   function isRec(o) { return isObj(o) && !Array.isArray(o) && typeof o.ts === "number"; }
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  // 기록은 1,2,3… 처럼 숫자 키를 쓴다. Firebase나 JSON은 이어지는 숫자 키를
+  // 배열로 돌려주므로, 배열로 와도 기록을 잃지 않도록 항상 키-맵(객체)으로 맞춘다.
+  function toKeyMap(x) {
+    if (Array.isArray(x)) {
+      var out = {};
+      for (var i = 0; i < x.length; i++) {
+        if (x[i] !== null && x[i] !== undefined) out[String(i)] = x[i];
+      }
+      return out;
+    }
+    return x;
+  }
+
+  // 배열이 섞여 들어온 기록 트리를 모두 키-맵으로 바꿔 준다.
+  function asMap(x) {
+    if (Array.isArray(x)) {
+      var arr = toKeyMap(x);
+      for (var j in arr) { if (hasOwn(arr, j)) arr[j] = asMap(arr[j]); }
+      return arr;
+    }
+    if (isObj(x)) {
+      var out = {};
+      for (var k in x) { if (hasOwn(x, k)) out[k] = asMap(x[k]); }
+      return out;
+    }
+    return x;
+  }
+
+  // 부모[key]를 안전한 키-맵으로 만들고 돌려준다 (배열이면 객체로 변환).
+  function slot(parent, key) {
+    var cur = parent[key];
+    if (Array.isArray(cur)) cur = parent[key] = toKeyMap(cur);
+    else if (!isObj(cur)) cur = parent[key] = {};
+    return cur;
+  }
+
+  function looksLikeList(x) {
+    for (var i = 0; i < x.length; i++) {
+      if (isObj(x[i]) && typeof x[i].id === "string") return true;
+    }
+    return false;
+  }
 
   function newer(a, b) {
     if (!a) return b;
@@ -1227,9 +1271,11 @@
   function mergeNode(a, b) {
     if (b === undefined || b === null) return a;
     if (a === undefined || a === null) return b;
-    if (Array.isArray(a) || Array.isArray(b)) {
-      return mergeArr(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []);
+    if (Array.isArray(a) && Array.isArray(b) && (looksLikeList(a) || looksLikeList(b))) {
+      return mergeArr(a, b);
     }
+    a = toKeyMap(a);
+    b = toKeyMap(b);
     if (!isObj(a) || !isObj(b)) return b;
     if (isRec(a) || isRec(b)) return newer(a, b);
 
@@ -1259,7 +1305,7 @@
       if (list.length) out.members = list;
     }
     ["lectures", "notes", "exams", "cbt"].forEach(function (k) {
-      if (isObj(raw[k]) && !Array.isArray(raw[k])) out[k] = raw[k];
+      if (isObj(raw[k])) out[k] = asMap(raw[k]);
     });
     if (isObj(raw.cbtCount) && typeof raw.cbtCount.n === "number" && raw.cbtCount.n > 0) {
       out.cbtCount = { n: Math.min(Math.max(Math.floor(raw.cbtCount.n), DEFAULT_CBT_COUNT), 200), ts: typeof raw.cbtCount.ts === "number" ? raw.cbtCount.ts : 1 };
@@ -1326,9 +1372,9 @@
   }
 
   function setLecDone(mid, plId, n, done) {
-    if (!st.lectures[mid]) st.lectures[mid] = {};
-    if (!st.lectures[mid][plId]) st.lectures[mid][plId] = {};
-    st.lectures[mid][plId][n] = { d: done ? 1 : 0, ts: Date.now() };
+    var byMember = slot(st.lectures, mid);
+    var byPl = slot(byMember, plId);
+    byPl[n] = { d: done ? 1 : 0, ts: Date.now() };
   }
 
   function getNote(mid, plId) {
@@ -1338,8 +1384,8 @@
   }
 
   function setNote(mid, plId, text) {
-    if (!st.notes[mid]) st.notes[mid] = {};
-    st.notes[mid][plId] = { t: text, ts: Date.now() };
+    var byMember = slot(st.notes, mid);
+    byMember[plId] = { t: text, ts: Date.now() };
   }
 
   function examRec(mid, exId) {
@@ -1362,8 +1408,8 @@
       if (Object.prototype.hasOwnProperty.call(patch, "score")) next.score = String(patch.score);
       if (Object.prototype.hasOwnProperty.call(patch, "review")) next.review = !!patch.review;
     }
-    if (!st.exams[mid]) st.exams[mid] = {};
-    st.exams[mid][exId] = next;
+    var byMember = slot(st.exams, mid);
+    byMember[exId] = next;
   }
 
   function getCbtCount() {
@@ -1397,8 +1443,8 @@
       if (Object.prototype.hasOwnProperty.call(patch, "fail")) next.fail = !!patch.fail;
       if (Object.prototype.hasOwnProperty.call(patch, "memo")) next.memo = String(patch.memo);
     }
-    if (!st.cbt[mid]) st.cbt[mid] = {};
-    st.cbt[mid][idx] = next;
+    var byMember = slot(st.cbt, mid);
+    byMember[idx] = next;
   }
 
   function memberStats(mid) {
