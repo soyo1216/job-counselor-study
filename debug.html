@@ -1926,15 +1926,18 @@
     return fetchJson(ep, "GET")
       .then(function (remote) {
         var normalized = remote ? normalizeState(remote) : null;
-        DBG("get", {remote: remote ? Object.keys(remote) : null, lec0: Object.keys(st.lectures), dirty: dirty});
+        DBG("get", {remoteLec: remote ? JSON.stringify(remote.lectures) : null, localLec: JSON.stringify(st.lectures), dirty: dirty, pending: sync.pending});
         if (normalized) st = mergeNode(st, normalized);
-        DBG("merged", {lec: Object.keys(st.lectures)});
         var changed = JSON.stringify(st) !== before;
         if (changed) { saveState(); renderAll(); }
-        DBG("after", {changed: changed, dirty: dirty, lec: Object.keys(st.lectures)});
+        DBG("after", {changed: changed, dirty: dirty, lec: JSON.stringify(st.lectures)});
         if (dirty || changed) {
-          DBG("put", {lec: Object.keys(st.lectures)});
-          return fetchJson(ep, "PUT", st);
+          DBG("put", {lec: JSON.stringify(st.lectures)});
+          var body = JSON.stringify(st);
+          return fetchJson(ep, "PUT", st).then(function (r) {
+            DBG("putdone", {reqLec: JSON.stringify(JSON.parse(body).lectures), respLec: r ? JSON.stringify(r.lectures) : null});
+            return r;
+          });
         }
         return null;
       })
