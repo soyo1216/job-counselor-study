@@ -261,6 +261,11 @@
     flex-shrink: 0;
   }
   .member-card.mate .member-dot { background: var(--mate); }
+  .member-emoji {
+    flex-shrink: 0;
+    font-size: 13.5px;
+    line-height: 1;
+  }
   .member-name {
     font-weight: 700;
     font-size: 14.5px;
@@ -1526,6 +1531,9 @@
       var row = el("div", "member-row");
       var nameWrap = el("div", "member-name-wrap");
       nameWrap.appendChild(el("span", "member-dot"));
+      var genderEmoji = el("span", "member-emoji", idx === 0 ? "👨" : "👩");
+      genderEmoji.setAttribute("aria-hidden", "true");
+      nameWrap.appendChild(genderEmoji);
       nameWrap.appendChild(el("span", "member-name", m.name));
       if (m.id === activeId) nameWrap.appendChild(el("span", "active-tag", "선택됨"));
 
