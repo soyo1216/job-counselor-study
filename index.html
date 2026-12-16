@@ -1037,7 +1037,7 @@
 
       <section class="set-block">
         <h3>실시간 동기화 (Firebase)</h3>
-        <p class="hint">Firebase Realtime Database 주소와 방 이름을 넣으면 스터디원과 같은 진도를 함께 봅니다. 비워 두면 이 기기에만 저장됩니다.</p>
+        <p class="hint">스터디 기본 방에 자동으로 연결되어 있어, 페이지를 열면 바로 진도가 함께 저장됩니다. 다른 방을 쓰려면 아래 주소·방 이름을 바꿔 <b>연결하기</b>를 누르세요. 연결을 끊으면 이 기기에만 저장됩니다.</p>
         <div class="field">
           <label for="cfgUrl">Database URL</label>
           <input type="url" id="cfgUrl" placeholder="https://my-study-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false" inputmode="url">
@@ -1054,7 +1054,7 @@
           <button class="btn-ghost" id="syncNowBtn" type="button">지금 동기화</button>
           <button class="btn-ghost" id="disconnectBtn" type="button">연결 해제</button>
         </div>
-        <div class="sync-line" id="syncDetail">아직 동기화를 설정하지 않았습니다. 기록은 이 브라우저(파일을 연 기기)에만 저장됩니다.</div>
+        <div class="sync-line" id="syncDetail">기본 방으로 자동 연결됩니다. 기록은 스터디원과 실시간으로 공유됩니다.</div>
 
         <details class="guide">
           <summary>Firebase 준비 방법 (무료 · 3분)</summary>
@@ -1106,8 +1106,15 @@
      ======================================================= */
   var STORE_KEY = "jcs_web_state_v1";
   var SYNC_KEY = "jcs_web_sync_v1";
+  var SYNC_OFF_KEY = "jcs_web_sync_off_v1";
   var ACTIVE_KEY = "jcs_web_active_member_v1";
   var SYNC_INTERVAL = 5000;
+
+  // 기본 동기화 서버 — 저장된 설정이 없으면 이 주소·방으로 바로 연결된다.
+  var DEFAULT_SYNC = {
+    url: "https://jcs-study-default-rtdb.firebaseio.com",
+    room: "jcs-study-94k2m"
+  };
 
   var PLAYLISTS = [
     { id: "pl1", count: 16 },
@@ -1820,14 +1827,21 @@
 
   function loadSyncCfg() {
     var raw = lsGet(SYNC_KEY);
-    if (!raw) return null;
-    try {
-      var cfg = JSON.parse(raw);
-      if (cfg && typeof cfg.url === "string" && typeof cfg.room === "string" && cfg.url && cfg.room) {
-        return { url: cfg.url, room: cfg.room };
-      }
-    } catch (e) {}
-    return null;
+    if (raw) {
+      try {
+        var cfg = JSON.parse(raw);
+        if (cfg && typeof cfg.url === "string" && typeof cfg.room === "string" && cfg.url && cfg.room) {
+          return { url: cfg.url, room: cfg.room };
+        }
+      } catch (e) {}
+      return null;
+    }
+    // 저장된 설정이 없으면 기본 방으로 자동 연결.
+    // 단, 설정에서 직접 '연결 해제'를 누른 기기는 그 선택을 유지한다.
+    if (lsGet(SYNC_OFF_KEY) === "1") return null;
+    var def = { url: DEFAULT_SYNC.url, room: DEFAULT_SYNC.room };
+    lsSet(SYNC_KEY, JSON.stringify(def));
+    return def;
   }
 
   function saveSyncCfg(cfg) {
@@ -1973,7 +1987,7 @@
 
     if (!detail) return;
     if (!syncCfg) {
-      detail.textContent = "아직 동기화를 설정하지 않았습니다. 기록은 이 브라우저(파일을 연 기기)에만 저장됩니다.";
+      detail.textContent = "동기화가 꺼져 있어 이 기기에만 저장합니다. 위 칸을 비우고 '연결하기'를 누르면 기본 방으로 다시 연결됩니다.";
       detail.className = "sync-line";
       return;
     }
@@ -2025,8 +2039,8 @@
   function connectSync() {
     var urlInput = document.getElementById("cfgUrl");
     var roomInput = document.getElementById("cfgRoom");
-    var url = normalizeBaseUrl(urlInput.value);
-    var room = sanitizeRoom(roomInput.value);
+    var url = normalizeBaseUrl(urlInput.value) || DEFAULT_SYNC.url;
+    var room = sanitizeRoom(roomInput.value) || DEFAULT_SYNC.room;
 
     if (!url) { toast("Database URL을 입력해 주세요"); urlInput.focus(); return; }
     try {
@@ -2039,6 +2053,7 @@
 
     urlInput.value = url;
     roomInput.value = room;
+    lsDel(SYNC_OFF_KEY);
     saveSyncCfg({ url: url, room: room });
     sync.lastOk = 0;
     sync.err = "";
@@ -2051,6 +2066,7 @@
     if (!syncCfg) { toast("이미 로컬 저장만 사용 중입니다"); return; }
     if (!window.confirm("동기화 연결을 끊을까요?\n(이미 받은 기록은 이 기기에 그대로 남습니다)")) return;
     saveSyncCfg(null);
+    lsSet(SYNC_OFF_KEY, "1");
     document.getElementById("cfgUrl").value = "";
     document.getElementById("cfgRoom").value = "";
     toast("동기화를 끄고 이 기기에만 저장합니다");
@@ -2111,6 +2127,7 @@
     if (!window.confirm("이 기기에 저장된 진도·메모·동기화 설정을 모두 지웁니다.\n계속할까요?")) return;
     lsDel(STORE_KEY);
     lsDel(SYNC_KEY);
+    lsDel(SYNC_OFF_KEY);
     lsDel(ACTIVE_KEY);
     window.location.reload();
   }
