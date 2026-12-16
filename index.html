@@ -689,6 +689,102 @@
     font-weight: 600;
   }
 
+  /* ---------- 회독(1·2·3회독) 버튼 ---------- */
+  .round-row {
+    display: flex;
+    gap: 5px;
+  }
+  .round-btn {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 2px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .round-btn.active {
+    background: var(--pass);
+    border-color: var(--pass);
+    color: #fff;
+  }
+  .round-btn .peer-dot {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mate);
+  }
+  .round-btn.active .peer-dot {
+    background: #fff;
+    opacity: 0.9;
+  }
+
+  .exam-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .summary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+  .summary-title {
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .summary-main {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pass);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .summary-rounds {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .summary-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+  .summary-pill.on {
+    background: var(--pass-soft);
+    color: var(--pass);
+  }
+
+  .member-rounds {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
   .empty-note {
     padding: 22px 10px;
     text-align: center;
@@ -1013,11 +1109,12 @@
 
   <!-- 2. 최근순 7개년 기출문제 -->
   <section id="tab-exams" class="panel">
+    <div class="exam-summary" id="examSummary"></div>
     <div class="filter-row">
       <div class="filter-chips" id="examFilters">
         <button class="chip active" data-filter="all" type="button">전체 20회</button>
-        <button class="chip" data-filter="todo" type="button">미완료만</button>
-        <button class="chip" data-filter="done" type="button">완료만</button>
+        <button class="chip" data-filter="todo" type="button">1회독 전</button>
+        <button class="chip" data-filter="done" type="button">1회독 이상</button>
         <button class="chip" data-filter="explained" type="button">해설집 포함</button>
       </div>
     </div>
@@ -1399,26 +1496,69 @@
     byMember[plId] = { t: text, ts: Date.now() };
   }
 
+  // 기출 회차 기록 — 회독은 문자열 키 r1·r2·r3의 boolean으로 저장한다.
+  // (Firebase·JSON이 이어지는 숫자 키를 배열로 돌려주는 문제를 피하려고 r1/r2/r3를 쓴다.)
+  // 예전 기록은 done(풀이 체크) 하나뿐이므로, done=true인 기록은 1회독으로 이어받는다.
+  var ROUND_KEYS = ["r1", "r2", "r3"];
+
   function examRec(mid, exId) {
     var byMember = st.exams[mid];
     var r = byMember && byMember[exId];
-    if (r) return r;
-    return { done: false, score: "", review: false, ts: 0 };
+    if (!r) return { done: false, score: "", review: false, r1: false, r2: false, r3: false, ts: 0 };
+    var r1 = (r.r1 === undefined || r.r1 === null) ? !!r.done : !!r.r1;
+    return {
+      done: r1,
+      score: typeof r.score === "string" ? r.score : "",
+      review: !!r.review,
+      r1: r1,
+      r2: !!r.r2,
+      r3: !!r.r3,
+      ts: typeof r.ts === "number" ? r.ts : 0
+    };
+  }
+
+  // 몇 회독까지 했는지(0~3)
+  function topRound(rec) {
+    if (rec.r3) return 3;
+    if (rec.r2) return 2;
+    if (rec.r1) return 1;
+    return 0;
+  }
+
+  // n회독 버튼을 누를 때: 켜면 앞 회독도 함께 켜지고, 끄면 뒤 회독도 함께 꺼진다.
+  // (1회독 없이 2회독만 남는 상태를 만들지 않는다.)
+  function setExamRound(mid, exId, n, on) {
+    var cur = examRec(mid, exId);
+    var next = { score: cur.score, review: cur.review, ts: Date.now() };
+    for (var i = 0; i < ROUND_KEYS.length; i++) {
+      var k = ROUND_KEYS[i];
+      next[k] = on ? ((i + 1) <= n) : ((i + 1) < n);
+    }
+    next.done = next.r1;
+    var byMember = slot(st.exams, mid);
+    byMember[exId] = next;
   }
 
   function setExam(mid, exId, patch) {
     var cur = examRec(mid, exId);
     var next = {
-      done: !!cur.done,
-      score: typeof cur.score === "string" ? cur.score : "",
-      review: !!cur.review,
+      done: cur.r1,
+      score: cur.score,
+      review: cur.review,
+      r1: cur.r1,
+      r2: cur.r2,
+      r3: cur.r3,
       ts: Date.now()
     };
     if (patch) {
-      if (Object.prototype.hasOwnProperty.call(patch, "done")) next.done = !!patch.done;
-      if (Object.prototype.hasOwnProperty.call(patch, "score")) next.score = String(patch.score);
+      if (Object.prototype.hasOwnProperty.call(patch, "score")) {
+        next.score = String(patch.score);
+        // 점수를 처음 넣으면 1회독으로 올려 둔다 (예전 동작: 점수 입력 = 풀이 완료)
+        if (next.score !== "" && topRound(next) === 0) next.r1 = true;
+      }
       if (Object.prototype.hasOwnProperty.call(patch, "review")) next.review = !!patch.review;
     }
+    next.done = next.r1;
     var byMember = slot(st.exams, mid);
     byMember[exId] = next;
   }
@@ -1467,10 +1607,14 @@
         if (isLecDone(mid, pl.id, n)) lecDone++;
       }
     }
-    var exDone = 0;
+    var exR1 = 0, exR2 = 0, exR3 = 0;
     for (i = 0; i < EXAMS.length; i++) {
-      if (examRec(mid, EXAMS[i].id).done) exDone++;
+      var exRec = examRec(mid, EXAMS[i].id);
+      if (exRec.r1) exR1++;
+      if (exRec.r2) exR2++;
+      if (exRec.r3) exR3++;
     }
+    var exDone = exR1; // 진도·필터 기준은 '1회독 이상'
     var cbtCount = getCbtCount();
     var cbtDone = 0;
     for (i = 1; i <= cbtCount; i++) {
@@ -1478,7 +1622,7 @@
     }
     var total = TOTAL_LECTURES + EXAMS.length + cbtCount;
     var pct = total > 0 ? Math.round(((lecDone + exDone + cbtDone) / total) * 100) : 0;
-    return { lecDone: lecDone, exDone: exDone, cbtDone: cbtDone, cbtCount: cbtCount, pct: pct };
+    return { lecDone: lecDone, exDone: exDone, exR1: exR1, exR2: exR2, exR3: exR3, cbtDone: cbtDone, cbtCount: cbtCount, pct: pct };
   }
 
   /* =======================================================
@@ -1558,9 +1702,15 @@
         " · CBT " + stats.cbtDone + "/" + stats.cbtCount));
       statRow.appendChild(el("span", null, stats.pct + "%"));
 
+      var roundRow = el("div", "member-rounds",
+        "기출 1회독 " + stats.exR1 + "/" + EXAMS.length +
+        " · 2회독 " + stats.exR2 + "/" + EXAMS.length +
+        " · 3회독 " + stats.exR3 + "/" + EXAMS.length);
+
       card.appendChild(row);
       card.appendChild(bar);
       card.appendChild(statRow);
+      card.appendChild(roundRow);
       grid.appendChild(card);
     });
   }
@@ -1632,6 +1782,38 @@
     });
   }
 
+  function renderExamSummary() {
+    var box = document.getElementById("examSummary");
+    if (!box) return;
+    var activeId = getActiveId();
+    var total = EXAMS.length;
+    var c1 = 0, c2 = 0, c3 = 0;
+    EXAMS.forEach(function (ex) {
+      var rec = examRec(activeId, ex.id);
+      if (rec.r1) c1++;
+      if (rec.r2) c2++;
+      if (rec.r3) c3++;
+    });
+
+    box.textContent = "";
+    var head = el("div", "summary-head");
+    head.appendChild(el("span", "summary-title", "📝 기출 20회 회독 현황"));
+    head.appendChild(el("span", "summary-main", "1회독 " + c1 + "/" + total));
+    box.appendChild(head);
+
+    var bar = el("div", "prog-bar");
+    var fill = el("div", "prog-fill");
+    fill.style.width = (total ? Math.round((c1 / total) * 100) : 0) + "%";
+    bar.appendChild(fill);
+    box.appendChild(bar);
+
+    var rounds = el("div", "summary-rounds");
+    rounds.appendChild(el("span", "summary-pill" + (c1 ? " on" : ""), "1회독 " + c1 + "/" + total));
+    rounds.appendChild(el("span", "summary-pill" + (c2 ? " on" : ""), "2회독 " + c2 + "/" + total));
+    rounds.appendChild(el("span", "summary-pill" + (c3 ? " on" : ""), "3회독 " + c3 + "/" + total));
+    box.appendChild(rounds);
+  }
+
   function renderExams() {
     var members = getMembers();
     var activeId = getActiveId();
@@ -1641,12 +1823,12 @@
 
     EXAMS.forEach(function (ex) {
       var rec = examRec(activeId, ex.id);
-      if (currentExamFilter === "todo" && rec.done) return;
-      if (currentExamFilter === "done" && !rec.done) return;
+      if (currentExamFilter === "todo" && rec.r1) return;
+      if (currentExamFilter === "done" && !rec.r1) return;
       if (currentExamFilter === "explained" && !ex.explained) return;
       shown++;
 
-      var card = el("div", "exam-card" + (rec.done ? " done" : ""));
+      var card = el("div", "exam-card" + (rec.r1 ? " done" : ""));
 
       var top = el("div", "exam-top");
       var nameWrap = el("div");
@@ -1659,26 +1841,33 @@
         badge = el("span", "badge " + (numScore >= 60 ? "pass" : "warn"),
           numScore >= 60 ? (numScore + "점 합격권") : (numScore + "점 보완"));
       } else {
-        badge = el("span", "badge" + (rec.done ? " pass" : ""), rec.done ? "풀이 완료" : "미완료");
+        var tr = topRound(rec);
+        badge = el("span", "badge" + (rec.r1 ? " pass" : ""), tr > 0 ? (tr + "회독") : "미시작");
       }
       top.appendChild(nameWrap);
       top.appendChild(badge);
 
+      // 1회독 · 2회독 · 3회독 버튼 (보라색 점 = 동료가 그 회독까지 함)
+      var roundRow = el("div", "round-row");
+      [1, 2, 3].forEach(function (n) {
+        var key = "r" + n;
+        var on = !!rec[key];
+        var btn = el("button", "round-btn" + (on ? " active" : ""), n + "회독");
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.setAttribute("aria-label", ex.title + " " + n + "회독 " + (on ? "해제" : "체크"));
+        var peerOn = members.some(function (m) {
+          return m.id !== activeId && examRec(m.id, ex.id)[key];
+        });
+        if (peerOn) btn.appendChild(el("span", "peer-dot"));
+        btn.addEventListener("click", function () {
+          setExamRound(activeId, ex.id, n, !examRec(activeId, ex.id)[key]);
+          commit();
+        });
+        roundRow.appendChild(btn);
+      });
+
       var controls = el("div", "exam-controls");
-
-      var doneBtn = el("button", "toggle-btn" + (rec.done ? " active" : ""), rec.done ? "✓ 풀이 완료" : "풀이 체크");
-      doneBtn.type = "button";
-      doneBtn.addEventListener("click", function () {
-        setExam(activeId, ex.id, { done: !examRec(activeId, ex.id).done });
-        commit();
-      });
-
-      var revBtn = el("button", "toggle-btn" + (rec.review ? " active" : ""), rec.review ? "✓ 오답 복습" : "오답 복습");
-      revBtn.type = "button";
-      revBtn.addEventListener("click", function () {
-        setExam(activeId, ex.id, { review: !examRec(activeId, ex.id).review });
-        commit();
-      });
 
       var scoreWrap = el("label", "score-wrap");
       var scoreInput = el("input", "score-input");
@@ -1691,29 +1880,27 @@
       scoreInput.setAttribute("aria-label", ex.title + " 점수");
       scoreInput.addEventListener("change", function () {
         var v = scoreInput.value.trim();
-        var patch = { score: v };
-        if (v !== "") patch.done = true;
-        setExam(activeId, ex.id, patch);
+        setExam(activeId, ex.id, { score: v });
         commit();
       });
       scoreWrap.appendChild(scoreInput);
       scoreWrap.appendChild(el("span", "score-unit", "점"));
 
-      controls.appendChild(doneBtn);
-      controls.appendChild(revBtn);
       controls.appendChild(scoreWrap);
 
       card.appendChild(top);
+      card.appendChild(roundRow);
       card.appendChild(controls);
 
       var peers = el("div", "exam-peers");
       members.forEach(function (m) {
         if (m.id === activeId) return;
         var pst = examRec(m.id, ex.id);
+        var ptr = topRound(pst);
         var txt = m.name + ": ";
-        if (pst.score) txt += pst.score + "점";
-        else txt += pst.done ? "완료" : "미완료";
-        peers.appendChild(el("span", "exam-peer-chip" + (pst.done ? " ok" : ""), txt));
+        txt += ptr > 0 ? (ptr + "회독") : "미시작";
+        if (pst.score) txt += " · " + pst.score + "점";
+        peers.appendChild(el("span", "exam-peer-chip" + (ptr > 0 ? " ok" : ""), txt));
       });
       if (peers.children.length > 0) card.appendChild(peers);
 
@@ -1824,6 +2011,7 @@
   function renderAll() {
     renderMembers();
     renderSubjects();
+    renderExamSummary();
     renderExams();
     renderCbt();
   }
