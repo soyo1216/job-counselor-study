@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🎯 직상 2급 합격 메이트</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-sub: #efece4;
+    --border: #dfd9cc;
+    --text: #1c1e21;
+    --text-muted: #66635c;
+    --accent: #1d4ed8;
+    --accent-soft: #e8effc;
+    --pass: #0f8a65;
+    --pass-soft: #e3f5ee;
+    --warn: #c8640a;
+    --warn-soft: #fdf0e2;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --mate: #6d4aff;
+    --mate-soft: #f0ecff;
+    --shadow: 0 2px 8px rgba(24, 24, 20, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141619;
+      --surface: #1e2126;
+      --surface-sub: #272b32;
+      --border: #323741;
+      --text: #eef0f3;
+      --text-muted: #9aa0aa;
+      --accent: #60a5fa;
+      --accent-soft: #1b2c44;
+      --pass: #34d399;
+      --pass-soft: #14332a;
+      --warn: #fbbf24;
+      --warn-soft: #362916;
+      --danger: #f87171;
+      --danger-soft: #3b1c1c;
+      --mate: #a78bfa;
+      --mate-soft: #292242;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: 'Hahmlet', 'Pretendard', serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .dday-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .schedule-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .schedule-pill {
+    background: var(--surface-sub);
+    padding: 4px 9px;
+    border-radius: 8px;
+  }
+  .schedule-pill strong { color: var(--text); font-weight: 600; }
+
+  .members-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .members-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .members-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .btn-ghost {
+    background: var(--surface-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .member-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .member-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: var(--surface);
+  }
+  .member-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .member-card.mate.active {
+    border-color: var(--mate);
+    background: var(--mate-soft);
+  }
+  .member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .member-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .member-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .member-card.mate .member-dot { background: var(--mate); }
+  .member-emoji {
+    flex-shrink: 0;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .member-name {
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .active-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .member-card.mate .active-tag { color: var(--mate); }
+  .edit-name-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .prog-bar {
+    height: 7px;
+    background: var(--surface-sub);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .member-card.mate .prog-fill { background: var(--mate); }
+  .member-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .inline-panel {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--surface-sub);
+    border-radius: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .inline-panel input {
+    flex: 1;
+    min-width: 140px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tab-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  @media (max-width: 520px) {
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tab-btn { font-size: 11.5px; padding: 9px 3px; white-space: normal; line-height: 1.3; }
+  }
+  @media (max-width: 380px) {
+    .wrap { padding: 12px 12px calc(24px + env(safe-area-inset-bottom)); }
+    .tab-btn { font-size: 11px; padding: 9px 2px; }
+    .chat-bubble { font-size: 13.5px; }
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* 💬 스터디 톡 */
+  .chat-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .chat-who { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; min-width: 0; }
+  .chat-who .tag { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+  .chat-live { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); }
+  .chat-live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: 0 0 auto; }
+  .chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 10px;
+    min-height: 200px;
+    max-height: 58vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-sub);
+  }
+  .chat-empty { margin: auto; text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+  .chat-day {
+    align-self: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  .chat-row { display: flex; flex-direction: column; gap: 3px; max-width: 88%; min-width: 0; }
+  .chat-row.mine { align-self: flex-end; align-items: flex-end; }
+  .chat-row.theirs { align-self: flex-start; align-items: flex-start; }
+  .chat-meta { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); padding: 0 3px; }
+  .chat-name { font-weight: 700; color: var(--text); }
+  .chat-bubble {
+    padding: 9px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .chat-row.theirs .chat-bubble { border-bottom-left-radius: 5px; }
+  .chat-row.mine .chat-bubble { background: var(--text); color: var(--bg); border-color: var(--text); border-bottom-right-radius: 5px; }
+  .chat-del {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .chat-compose { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-compose textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    resize: none;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    max-height: 132px;
+  }
+  .chat-compose textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .chat-send {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chat-hint { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-muted); }
+
+  .banner-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .banner-link {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .cards-grid.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge.pass { background: var(--pass-soft); color: var(--pass); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+  .sub-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sub-link {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .lec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 6px;
+  }
+  .lec-tile {
+    position: relative;
+    padding: 8px 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .lec-tile.done {
+    background: var(--pass);
+    border-color: var(--pass);
+    color: #fff;
+  }
+  .lec-tile .peer-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mate);
+  }
+  .lec-tile.done .peer-dot {
+    background: #fff;
+    opacity: 0.9;
+  }
+
+  .sub-peers {
+    margin-top: 9px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .peer-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--mate-soft);
+    color: var(--mate);
+  }
+
+  .note-mini {
+    margin-top: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-sub);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .note-mini:focus { border-color: var(--accent); }
+
+  .exam-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .exam-card.done { border-color: var(--pass); }
+  .exam-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .exam-name {
+    font-weight: 700;
+    font-size: 15px;
+    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+  }
+  .exam-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .exam-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .toggle-btn {
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toggle-btn.active {
+    background: var(--pass);
+    color: #fff;
+    border-color: var(--pass);
+  }
+  .toggle-btn.fail-active {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+  .score-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-sub);
+    padding: 4px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .score-input {
+    width: 42px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+  }
+  .exam-peers {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .exam-peer-chip {
+    background: var(--surface-sub);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .exam-peer-chip.ok {
+    background: var(--pass-soft);
+    color: var(--pass);
+    font-weight: 600;
+  }
+
+  /* ---------- 회독(1·2·3회독) 버튼 ---------- */
+  .round-row {
+    display: flex;
+    gap: 6px;
+  }
+  .round-btn {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 9px 2px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .round-btn.active {
+    background: var(--pass);
+    border-color: var(--pass);
+    color: #fff;
+  }
+  .round-btn .peer-dot {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    background: var(--mate);
+    opacity: 1;
+    border-radius: 50%;
+  }
+  .round-btn.active .peer-dot {
+    background: #fff;
+    opacity: 0.9;
+  }
+
+  .exam-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .summary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .summary-title {
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .summary-main {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--pass);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .summary-rounds {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+  }
+  .summary-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .summary-pill.on {
+    background: var(--pass-soft);
+    color: var(--pass);
+  }
+
+  .member-rounds {
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .footer-cta {
+    margin-top: 18px;
+    text-align: center;
+  }
+  .prompt-link {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .hint-text {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>🎯 직상 2급 합격 메이트</h1>
+        <p class="hero-sub">유튜브 무료 이론 70강 · 최근순 7개년 기출 20회 · 전자 CBT</p>
+      </div>
+      <div class="dday-badge" id="ddayBadge">⏳ D-58</div>
+    </div>
+    <div class="schedule-strip">
+      <div class="schedule-pill"><strong>📝 원서접수</strong> 2027.01.18~01.21</div>
+      <div class="schedule-pill"><strong>📅 필기시험</strong> 2027.02.12~03.02</div>
+      <div class="schedule-pill"><strong>✅ 합격기준</strong> 과목 40↑ · 평균 60↑</div>
+    </div>
+  </header>
+
+  <section class="members-section">
+    <div class="members-head">
+      <span class="members-title">👥 스터디원 현황 (체크할 사람을 눌러 전환)</span>
+      <button class="btn-ghost" id="addMemberBtn" type="button">+ 스터디원 추가</button>
+    </div>
+    <div class="member-grid" id="memberGrid"></div>
+    <div class="inline-panel" id="memberEditor" style="display:none;">
+      <input type="text" id="memberNameInput" placeholder="이름 입력 (예: 김대리)" maxlength="16">
+      <button class="btn-primary" id="saveMemberBtn" type="button">저장</button>
+      <button class="btn-ghost" id="cancelMemberBtn" type="button">취소</button>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="lectures" type="button">🎬 1. 유튜브 이론</button>
+    <button class="tab-btn" data-tab="exams" type="button">📝 2. 기출문제</button>
+    <button class="tab-btn" data-tab="cbt" type="button">💻 3. 전자 CBT</button>
+    <button class="tab-btn" data-tab="chat" type="button">💬 4. 스터디 톡</button>
+  </nav>
+
+  <!-- 1. 유튜브 무료 이론 강의 (정적 <a href>로 링크 유지) -->
+  <section id="tab-lectures" class="panel active">
+    <div class="banner-row">
+      <span><strong>🎬 직업상점 100% 무료 강의</strong> · 총 70강 (보라색 점은 동료 완료)</span>
+      <a class="banner-link" href="https://www.youtube.com/channel/UC82w-ETjZHqffhjh3PJ1VYA/playlists">재생목록 전체 ↗</a>
+    </div>
+    <div class="cards-grid two-col">
+      <div class="card" id="card-pl1">
+        <div class="card-head">
+          <div class="card-title">🧭 2027 직업상담사 2급 필기 이론 [직업상담 및 취업지원]</div>
+          <span class="badge" id="badge-pl1">0 / 16강</span>
+        </div>
+        <div class="sub-meta">
+          <span>강의 16개 · 탭해서 완강 체크</span>
+          <a class="sub-link" href="https://www.youtube.com/playlist?list=PLSNa0j0xVEhY">재생목록 열기 ↗</a>
+        </div>
+        <div class="lec-grid" id="grid-pl1"></div>
+        <div class="sub-peers" id="peers-pl1"></div>
+        <input type="text" class="note-mini" id="note-pl1" placeholder="과목 핵심 메모">
+      </div>
+
+      <div class="card" id="card-pl2">
+        <div class="card-head">
+          <div class="card-title">🧠 2027 직업상담사 2급 필기 이론 [직업심리]</div>
+          <span class="badge" id="badge-pl2">0 / 19강</span>
+        </div>
+        <div class="sub-meta">
+          <span>강의 19개 · 탭해서 완강 체크</span>
+          <a class="sub-link" href="https://www.youtube.com/playlist?list=PLGRsq4W1LmiE">재생목록 열기 ↗</a>
+        </div>
+        <div class="lec-grid" id="grid-pl2"></div>
+        <div class="sub-peers" id="peers-pl2"></div>
+        <input type="text" class="note-mini" id="note-pl2" placeholder="과목 핵심 메모">
+      </div>
+
+      <div class="card" id="card-pl3">
+        <div class="card-head">
+          <div class="card-title">🗂️ 2027 직업상담사 2급 필기 이론 [직업정보]</div>
+          <span class="badge" id="badge-pl3">0 / 9강</span>
+        </div>
+        <div class="sub-meta">
+          <span>강의 9개 · 탭해서 완강 체크</span>
+          <a class="sub-link" href="https://www.youtube.com/playlist?list=PLCXD0HLv_xAQ">재생목록 열기 ↗</a>
+        </div>
+        <div class="lec-grid" id="grid-pl3"></div>
+        <div class="sub-peers" id="peers-pl3"></div>
+        <input type="text" class="note-mini" id="note-pl3" placeholder="과목 핵심 메모">
+      </div>
+
+      <div class="card" id="card-pl4">
+        <div class="card-head">
+          <div class="card-title">📈 2027 직업상담사 2급 필기 이론 [노동시장]</div>
+          <span class="badge" id="badge-pl4">0 / 11강</span>
+        </div>
+        <div class="sub-meta">
+          <span>강의 11개 · 탭해서 완강 체크</span>
+          <a class="sub-link" href="https://www.youtube.com/playlist?list=PLEKabnJpql-g">재생목록 열기 ↗</a>
+        </div>
+        <div class="lec-grid" id="grid-pl4"></div>
+        <div class="sub-peers" id="peers-pl4"></div>
+        <input type="text" class="note-mini" id="note-pl4" placeholder="과목 핵심 메모">
+      </div>
+
+      <div class="card" id="card-pl5">
+        <div class="card-head">
+          <div class="card-title">⚖️ 2027 직업상담사 2급 필기 이론 [고용노동관계법규]</div>
+          <span class="badge" id="badge-pl5">0 / 15강</span>
+        </div>
+        <div class="sub-meta">
+          <span>강의 15개 · 탭해서 완강 체크</span>
+          <a class="sub-link" href="https://www.youtube.com/playlist?list=PLc13t74fynzk">재생목록 열기 ↗</a>
+        </div>
+        <div class="lec-grid" id="grid-pl5"></div>
+        <div class="sub-peers" id="peers-pl5"></div>
+        <input type="text" class="note-mini" id="note-pl5" placeholder="과목 핵심 메모">
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 최근순 7개년 기출문제 -->
+  <section id="tab-exams" class="panel">
+    <div class="exam-summary" id="examSummary"></div>
+    <div class="filter-row">
+      <div class="filter-chips" id="examFilters">
+        <button class="chip active" data-filter="all" type="button">전체 20회</button>
+        <button class="chip" data-filter="todo" type="button">1회독 전</button>
+        <button class="chip" data-filter="done" type="button">1회독 이상</button>
+        <button class="chip" data-filter="explained" type="button">해설집 포함</button>
+      </div>
+    </div>
+    <div class="cards-grid two-col" id="examsContainer"></div>
+  </section>
+
+  <!-- 3. 전자 CBT 실전 풀기 -->
+  <section id="tab-cbt" class="panel">
+    <div class="banner-row">
+      <span><strong>💻 전자 CBT 실전 연습</strong> 시간 150분 · 과락 체크</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <a class="banner-link" href="https://www.comcbt.com">전자문제집 CBT ↗</a>
+        <button class="btn-ghost" id="addCbtBtn" type="button">+ 회차 추가</button>
+      </div>
+    </div>
+    <div class="cards-grid two-col" id="cbtContainer"></div>
+  </section>
+
+  <!-- 4. 💬 스터디 톡 (미니앱은 이 기기에만 저장) -->
+  <section id="tab-chat" class="panel">
+    <div class="chat-wrap">
+      <div class="chat-head">
+        <div class="chat-who">
+          <span id="chatWhoEmoji" aria-hidden="true">👨</span>
+          <span id="chatWhoName">현호</span>
+          <span class="tag">로 보내기</span>
+        </div>
+        <div class="chat-live" id="chatLive">
+          <span class="dot" aria-hidden="true"></span>
+          <span>이 기기에만 저장</span>
+        </div>
+      </div>
+      <div class="chat-list" id="chatList" aria-live="polite" aria-label="스터디 톡 메시지"></div>
+      <div class="chat-compose">
+        <textarea id="chatInput" rows="1" placeholder="메시지를 입력하세요" maxlength="500" autocomplete="off"></textarea>
+        <button class="chat-send" id="chatSend" type="button">전송</button>
+      </div>
+      <p class="chat-hint">Enter 전송 · Shift+Enter 줄바꿈. 위 <b>스터디원 현황</b>에서 카드를 눌러 보내는 사람을 바꿀 수 있어요. 미니앱은 이 기기에만 저장되어 외부 웹앱(동료 링크)과는 실시간으로 연결되지 않습니다.</p>
+    </div>
+  </section>
+
+  <div class="footer-cta">
+    <a class="prompt-link" href="prompt:직상 2급 합격 메이트에서 막히는 부분이나 틀린 문제 같이 정리해 줘.">피클에게 오답 · 개념 질문하기</a>
+    <p class="hint-text">상단 ⋯ 메뉴 → 공유(초대)로 동료를 초대하면 진도가 함께 기록돼요.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_MEMBERS = [
+    { id: "m1", name: "현호" },
+    { id: "m2", name: "동료" }
+  ];
+
+  var PLAYLISTS = [
+    { id: "pl1", count: 16 },
+    { id: "pl2", count: 19 },
+    { id: "pl3", count: 9 },
+    { id: "pl4", count: 11 },
+    { id: "pl5", count: 15 }
+  ];
+
+  var EXAMS = [
+    { id: "2022_2", title: "2022년 2회", date: "2022.04.24", explained: true },
+    { id: "2022_1", title: "2022년 1회", date: "2022.03.05", explained: false },
+    { id: "2021_3", title: "2021년 3회", date: "2021.08.14", explained: true },
+    { id: "2021_2", title: "2021년 2회", date: "2021.05.15", explained: false },
+    { id: "2021_1", title: "2021년 1회", date: "2021.03.07", explained: false },
+    { id: "2020_4", title: "2020년 4회", date: "2020.09.20", explained: true },
+    { id: "2020_3", title: "2020년 3회", date: "2020.08.22", explained: true },
+    { id: "2020_2", title: "2020년 2회", date: "2020.06.06", explained: false },
+    { id: "2020_1", title: "2020년 1회", date: "2020.04.25", explained: false },
+    { id: "2019_3", title: "2019년 3회", date: "2019.08.04", explained: true },
+    { id: "2019_2", title: "2019년 2회", date: "2019.04.27", explained: true },
+    { id: "2019_1", title: "2019년 1회", date: "2019.03.03", explained: true },
+    { id: "2018_3", title: "2018년 3회", date: "2018.08.19", explained: false },
+    { id: "2018_2", title: "2018년 2회", date: "2018.04.28", explained: false },
+    { id: "2018_1", title: "2018년 1회", date: "2018.03.04", explained: true },
+    { id: "2017_3", title: "2017년 3회", date: "2017.08.26", explained: false },
+    { id: "2017_2", title: "2017년 2회", date: "2017.05.07", explained: false },
+    { id: "2017_1", title: "2017년 1회", date: "2017.03.05", explained: false },
+    { id: "2016_2", title: "2016년 2회", date: "2016.05.08", explained: false },
+    { id: "2016_1", title: "2016년 1회", date: "2016.03.06", explained: false }
+  ];
+
+  var DEFAULT_CBT_COUNT = 8;
+  var totalLectures = PLAYLISTS.reduce(function (sum, p) { return sum + p.count; }, 0);
+
+  function getMembers() {
+    try {
+      var raw = localStorage.getItem("study_members");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return DEFAULT_MEMBERS;
+  }
+
+  function saveMembers(list) {
+    localStorage.setItem("study_members", JSON.stringify(list));
+  }
+
+  function getActiveMemberId(members) {
+    var saved = sessionStorage.getItem("active_member_id");
+    if (saved && members.some(function (m) { return m.id === saved; })) return saved;
+    return members[0].id;
+  }
+
+  function setActiveMemberId(id) {
+    sessionStorage.setItem("active_member_id", id);
+  }
+
+  function isLecDone(memberId, plId, idx) {
+    return localStorage.getItem("pl_" + memberId + "_" + plId + "_" + idx) === "1";
+  }
+
+  function toggleLec(memberId, plId, idx) {
+    var key = "pl_" + memberId + "_" + plId + "_" + idx;
+    if (localStorage.getItem(key) === "1") localStorage.removeItem(key);
+    else localStorage.setItem(key, "1");
+  }
+
+  function getSubjectNote(memberId, plId) {
+    return localStorage.getItem("subnote_" + memberId + "_" + plId) || "";
+  }
+
+  function saveSubjectNote(memberId, plId, text) {
+    localStorage.setItem("subnote_" + memberId + "_" + plId, text);
+  }
+
+  function topRound(rec) {
+    if (rec.r3) return 3;
+    if (rec.r2) return 2;
+    if (rec.r1) return 1;
+    return 0;
+  }
+
+  function getExamState(memberId, examId) {
+    var r = null;
+    try {
+      var raw = localStorage.getItem("ex_" + memberId + "_" + examId);
+      if (raw) r = JSON.parse(raw);
+    } catch (e) { r = null; }
+    if (!r || typeof r !== "object") {
+      return { done: false, score: "", review: false, r1: false, r2: false, r3: false };
+    }
+    // 예전 기록은 done(풀이 체크) 하나뿐이므로, done=true인 기록은 1회독으로 이어받는다.
+    var r1 = (r.r1 === undefined || r.r1 === null) ? !!r.done : !!r.r1;
+    return {
+      done: r1,
+      score: typeof r.score === "string" ? r.score : "",
+      review: !!r.review,
+      r1: r1,
+      r2: !!r.r2,
+      r3: !!r.r3
+    };
+  }
+
+  function saveExamState(memberId, examId, state) {
+    localStorage.setItem("ex_" + memberId + "_" + examId, JSON.stringify(state));
+  }
+
+  // n회독 버튼을 누를 때: 켜면 앞 회독도 함께 켜지고, 끄면 뒤 회독도 함께 꺼진다.
+  function setExamRound(memberId, examId, n, on) {
+    var cur = getExamState(memberId, examId);
+    var next = { done: false, score: cur.score, review: cur.review, r1: false, r2: false, r3: false };
+    for (var i = 1; i <= 3; i++) next["r" + i] = on ? (i <= n) : (i < n);
+    next.done = next.r1;
+    saveExamState(memberId, examId, next);
+  }
+
+  function getCbtCount() {
+    var n = parseInt(localStorage.getItem("cbt_total_count") || "", 10);
+    return (!isNaN(n) && n >= DEFAULT_CBT_COUNT) ? n : DEFAULT_CBT_COUNT;
+  }
+
+  function setCbtCount(n) {
+    localStorage.setItem("cbt_total_count", String(n));
+  }
+
+  function getCbtState(memberId, idx) {
+    try {
+      var raw = localStorage.getItem("cbt_" + memberId + "_" + idx);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { done: false, score: "", failSubject: false, memo: "" };
+  }
+
+  function saveCbtState(memberId, idx, state) {
+    localStorage.setItem("cbt_" + memberId + "_" + idx, JSON.stringify(state));
+  }
+
+  function getMemberStats(memberId) {
+    var lecDone = 0;
+    PLAYLISTS.forEach(function (pl) {
+      for (var i = 1; i <= pl.count; i++) {
+        if (isLecDone(memberId, pl.id, i)) lecDone++;
+      }
+    });
+    var exR1 = 0, exR2 = 0, exR3 = 0;
+    EXAMS.forEach(function (ex) {
+      var rec = getExamState(memberId, ex.id);
+      if (rec.r1) exR1++;
+      if (rec.r2) exR2++;
+      if (rec.r3) exR3++;
+    });
+    var exDone = exR1; // 진도·필터 기준은 '1회독 이상'
+    var cbtCount = getCbtCount();
+    var cbtDone = 0;
+    for (var i = 1; i <= cbtCount; i++) {
+      if (getCbtState(memberId, i).done) cbtDone++;
+    }
+    var totalUnits = totalLectures + EXAMS.length + cbtCount;
+    var pct = Math.round(((lecDone + exDone + cbtDone) / totalUnits) * 100);
+    return { lecDone: lecDone, exDone: exDone, exR1: exR1, exR2: exR2, exR3: exR3, cbtDone: cbtDone, pct: pct };
+  }
+
+  function updateDday() {
+    var target = new Date("2027-02-12T00:00:00+09:00");
+    var now = new Date();
+    var diff = Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    var el = document.getElementById("ddayBadge");
+    el.textContent = diff > 0 ? ("⏳ D-" + diff) : (diff === 0 ? "⏳ D-Day" : "⏳ 시험 진행 중");
+  }
+
+  var editingMemberId = null;
+  var currentExamFilter = "all";
+
+  function renderMembers() {
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+    var grid = document.getElementById("memberGrid");
+    grid.innerHTML = "";
+
+    members.forEach(function (m, idx) {
+      var stats = getMemberStats(m.id);
+      var card = document.createElement("div");
+      card.className = "member-card" + (idx > 0 ? " mate" : "") + (m.id === activeId ? " active" : "");
+      card.addEventListener("click", function () {
+        setActiveMemberId(m.id);
+        renderAll();
+      });
+
+      var row = document.createElement("div");
+      row.className = "member-row";
+
+      var nameWrap = document.createElement("div");
+      nameWrap.className = "member-name-wrap";
+
+      var dot = document.createElement("span");
+      dot.className = "member-dot";
+
+      var nameEl = document.createElement("span");
+      nameEl.className = "member-name";
+      nameEl.textContent = m.name;
+
+      var genderEmoji = document.createElement("span");
+      genderEmoji.className = "member-emoji";
+      genderEmoji.textContent = idx === 0 ? "👨" : "👩";
+      genderEmoji.setAttribute("aria-hidden", "true");
+
+      nameWrap.appendChild(dot);
+      nameWrap.appendChild(genderEmoji);
+      nameWrap.appendChild(nameEl);
+
+      if (m.id === activeId) {
+        var tag = document.createElement("span");
+        tag.className = "active-tag";
+        tag.textContent = "선택됨";
+        nameWrap.appendChild(tag);
+      }
+
+      var editBtn = document.createElement("button");
+      editBtn.className = "edit-name-btn";
+      editBtn.type = "button";
+      editBtn.textContent = "이름수정";
+      editBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        editingMemberId = m.id;
+        var ed = document.getElementById("memberEditor");
+        var inp = document.getElementById("memberNameInput");
+        inp.value = m.name;
+        ed.style.display = "flex";
+        inp.focus();
+      });
+
+      row.appendChild(nameWrap);
+      row.appendChild(editBtn);
+
+      var bar = document.createElement("div");
+      bar.className = "prog-bar";
+      var fill = document.createElement("div");
+      fill.className = "prog-fill";
+      fill.style.width = stats.pct + "%";
+      bar.appendChild(fill);
+
+      var statRow = document.createElement("div");
+      statRow.className = "member-stats";
+      var leftStat = document.createElement("span");
+      leftStat.textContent = "이론 " + stats.lecDone + "/" + totalLectures + " · 기출 " + stats.exDone + "/20 · CBT " + stats.cbtDone;
+      var rightStat = document.createElement("span");
+      rightStat.textContent = stats.pct + "%";
+      statRow.appendChild(leftStat);
+      statRow.appendChild(rightStat);
+
+      var roundLine = document.createElement("div");
+      roundLine.className = "member-rounds";
+      roundLine.textContent = "기출 1회독 " + stats.exR1 + "/" + EXAMS.length +
+        " · 2회독 " + stats.exR2 + "/" + EXAMS.length +
+        " · 3회독 " + stats.exR3 + "/" + EXAMS.length;
+
+      card.appendChild(row);
+      card.appendChild(bar);
+      card.appendChild(statRow);
+      card.appendChild(roundLine);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderSubjects() {
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+
+    PLAYLISTS.forEach(function (pl) {
+      var doneCount = 0;
+      for (var i = 1; i <= pl.count; i++) {
+        if (isLecDone(activeId, pl.id, i)) doneCount++;
+      }
+
+      var badge = document.getElementById("badge-" + pl.id);
+      badge.className = "badge" + (doneCount === pl.count ? " pass" : "");
+      badge.textContent = doneCount + " / " + pl.count + "강";
+
+      var grid = document.getElementById("grid-" + pl.id);
+      grid.innerHTML = "";
+
+      for (var n = 1; n <= pl.count; n++) {
+        (function (num) {
+          var done = isLecDone(activeId, pl.id, num);
+          var tile = document.createElement("div");
+          tile.className = "lec-tile" + (done ? " done" : "");
+          tile.textContent = num + "강";
+          tile.addEventListener("click", function () {
+            toggleLec(activeId, pl.id, num);
+            renderAll();
+          });
+
+          var peerDone = members.some(function (m) {
+            return m.id !== activeId && isLecDone(m.id, pl.id, num);
+          });
+          if (peerDone) {
+            var pd = document.createElement("span");
+            pd.className = "peer-dot";
+            tile.appendChild(pd);
+          }
+
+          grid.appendChild(tile);
+        })(n);
+      }
+
+      var peerWrap = document.getElementById("peers-" + pl.id);
+      peerWrap.innerHTML = "";
+      members.forEach(function (m) {
+        if (m.id === activeId) return;
+        var pCount = 0;
+        for (var j = 1; j <= pl.count; j++) {
+          if (isLecDone(m.id, pl.id, j)) pCount++;
+        }
+        var pill = document.createElement("span");
+        pill.className = "peer-pill";
+        pill.textContent = m.name + ": " + pCount + "/" + pl.count + "강";
+        peerWrap.appendChild(pill);
+      });
+
+      var noteInput = document.getElementById("note-" + pl.id);
+      noteInput.value = getSubjectNote(activeId, pl.id);
+      noteInput.onchange = function () {
+        saveSubjectNote(activeId, pl.id, noteInput.value);
+      };
+    });
+  }
+
+  function renderExams() {
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+    var container = document.getElementById("examsContainer");
+    container.innerHTML = "";
+
+    EXAMS.forEach(function (ex) {
+      var st = getExamState(activeId, ex.id);
+      if (currentExamFilter === "todo" && st.r1) return;
+      if (currentExamFilter === "done" && !st.r1) return;
+      if (currentExamFilter === "explained" && !ex.explained) return;
+
+      var card = document.createElement("div");
+      card.className = "exam-card" + (st.r1 ? " done" : "");
+
+      var top = document.createElement("div");
+      top.className = "exam-top";
+
+      var nameWrap = document.createElement("div");
+      var nameEl = document.createElement("div");
+      nameEl.className = "exam-name";
+      nameEl.textContent = ex.title;
+      var dateEl = document.createElement("div");
+      dateEl.className = "exam-date";
+      dateEl.textContent = ex.date + (ex.explained ? " · 해설집 있음" : "");
+      nameWrap.appendChild(nameEl);
+      nameWrap.appendChild(dateEl);
+
+      var badge = document.createElement("span");
+      var numScore = parseFloat(st.score);
+      if (!isNaN(numScore)) {
+        badge.className = "badge " + (numScore >= 60 ? "pass" : "warn");
+        badge.textContent = numScore >= 60 ? (numScore + "점 합격권") : (numScore + "점 보완");
+      } else {
+        var tr = topRound(st);
+        badge.className = "badge" + (st.r1 ? " pass" : "");
+        badge.textContent = tr > 0 ? (tr + "회독") : "미시작";
+      }
+      top.appendChild(nameWrap);
+      top.appendChild(badge);
+
+      // 1회독 · 2회독 · 3회독 버튼 (보라색 점 = 동료가 그 회독까지 함)
+      var roundRow = document.createElement("div");
+      roundRow.className = "round-row";
+      [1, 2, 3].forEach(function (n) {
+        var key = "r" + n;
+        var on = !!st[key];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "round-btn" + (on ? " active" : "");
+        btn.textContent = n + "회독";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.setAttribute("aria-label", ex.title + " " + n + "회독 " + (on ? "해제" : "체크"));
+        var peerOn = members.some(function (m) {
+          return m.id !== activeId && getExamState(m.id, ex.id)[key];
+        });
+        if (peerOn) {
+          var pd = document.createElement("span");
+          pd.className = "peer-dot";
+          btn.appendChild(pd);
+        }
+        btn.addEventListener("click", function () {
+          setExamRound(activeId, ex.id, n, !getExamState(activeId, ex.id)[key]);
+          renderAll();
+        });
+        roundRow.appendChild(btn);
+      });
+
+      var controls = document.createElement("div");
+      controls.className = "exam-controls";
+
+      var scoreWrap = document.createElement("label");
+      scoreWrap.className = "score-wrap";
+      var scoreInput = document.createElement("input");
+      scoreInput.type = "number";
+      scoreInput.min = "0";
+      scoreInput.max = "100";
+      scoreInput.placeholder = "-";
+      scoreInput.className = "score-input";
+      scoreInput.value = st.score || "";
+      scoreInput.addEventListener("change", function () {
+        var cur = getExamState(activeId, ex.id);
+        cur.score = scoreInput.value.trim();
+        // 점수를 처음 넣으면 1회독으로 올려 둔다 (예전 동작: 점수 입력 = 풀이 완료)
+        if (cur.score !== "" && topRound(cur) === 0) cur.r1 = true;
+        cur.done = cur.r1;
+        saveExamState(activeId, ex.id, cur);
+        renderAll();
+      });
+      var unit = document.createElement("span");
+      unit.style.fontSize = "12px";
+      unit.style.color = "var(--text-muted)";
+      unit.textContent = "점";
+      scoreWrap.appendChild(scoreInput);
+      scoreWrap.appendChild(unit);
+
+      controls.appendChild(scoreWrap);
+
+      card.appendChild(top);
+      card.appendChild(roundRow);
+      card.appendChild(controls);
+
+      var peers = document.createElement("div");
+      peers.className = "exam-peers";
+      members.forEach(function (m) {
+        if (m.id === activeId) return;
+        var pst = getExamState(m.id, ex.id);
+        var ptr = topRound(pst);
+        var chip = document.createElement("span");
+        chip.className = "exam-peer-chip" + (ptr > 0 ? " ok" : "");
+        var txt = m.name + ": ";
+        txt += ptr > 0 ? (ptr + "회독") : "미시작";
+        if (pst.score) txt += " · " + pst.score + "점";
+        chip.textContent = txt;
+        peers.appendChild(chip);
+      });
+      if (peers.children.length > 0) card.appendChild(peers);
+
+      container.appendChild(card);
+    });
+  }
+
+  function renderCbt() {
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+    var container = document.getElementById("cbtContainer");
+    container.innerHTML = "";
+    var count = getCbtCount();
+
+    for (var i = 1; i <= count; i++) {
+      (function (idx) {
+        var st = getCbtState(activeId, idx);
+        var card = document.createElement("div");
+        card.className = "exam-card" + (st.done ? " done" : "");
+
+        var top = document.createElement("div");
+        top.className = "exam-top";
+        var nameEl = document.createElement("div");
+        nameEl.className = "exam-name";
+        nameEl.textContent = "전자 CBT 실전 " + idx + "회";
+
+        var badge = document.createElement("span");
+        var numScore = parseFloat(st.score);
+        if (st.failSubject) {
+          badge.className = "badge danger";
+          badge.textContent = (!isNaN(numScore) ? numScore + "점 · " : "") + "과락 있음";
+        } else if (!isNaN(numScore)) {
+          badge.className = "badge " + (numScore >= 60 ? "pass" : "warn");
+          badge.textContent = numScore >= 60 ? (numScore + "점 합격") : (numScore + "점 보완");
+        } else {
+          badge.className = "badge" + (st.done ? " pass" : "");
+          badge.textContent = st.done ? "응시 완료" : "대기";
+        }
+        top.appendChild(nameEl);
+        top.appendChild(badge);
+
+        var controls = document.createElement("div");
+        controls.className = "exam-controls";
+
+        var doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "toggle-btn" + (st.done ? " active" : "");
+        doneBtn.textContent = st.done ? "✓ 응시 완료" : "응시 체크";
+        doneBtn.addEventListener("click", function () {
+          var cur = getCbtState(activeId, idx);
+          cur.done = !cur.done;
+          saveCbtState(activeId, idx, cur);
+          renderAll();
+        });
+
+        var failBtn = document.createElement("button");
+        failBtn.type = "button";
+        failBtn.className = "toggle-btn" + (st.failSubject ? " fail-active" : "");
+        failBtn.textContent = st.failSubject ? "과락 있음" : "과락 없음";
+        failBtn.addEventListener("click", function () {
+          var cur = getCbtState(activeId, idx);
+          cur.failSubject = !cur.failSubject;
+          saveCbtState(activeId, idx, cur);
+          renderAll();
+        });
+
+        var scoreWrap = document.createElement("label");
+        scoreWrap.className = "score-wrap";
+        var scoreInput = document.createElement("input");
+        scoreInput.type = "number";
+        scoreInput.min = "0";
+        scoreInput.max = "100";
+        scoreInput.placeholder = "-";
+        scoreInput.className = "score-input";
+        scoreInput.value = st.score || "";
+        scoreInput.addEventListener("change", function () {
+          var cur = getCbtState(activeId, idx);
+          cur.score = scoreInput.value.trim();
+          if (cur.score !== "") cur.done = true;
+          saveCbtState(activeId, idx, cur);
+          renderAll();
+        });
+        var unit = document.createElement("span");
+        unit.style.fontSize = "12px";
+        unit.style.color = "var(--text-muted)";
+        unit.textContent = "점";
+        scoreWrap.appendChild(scoreInput);
+        scoreWrap.appendChild(unit);
+
+        controls.appendChild(doneBtn);
+        controls.appendChild(failBtn);
+        controls.appendChild(scoreWrap);
+
+        var memoInput = document.createElement("input");
+        memoInput.type = "text";
+        memoInput.className = "note-mini";
+        memoInput.style.marginTop = "2px";
+        memoInput.placeholder = "취약 과목 / 오답 메모 (예: 5과목 법규 45점)";
+        memoInput.value = st.memo || "";
+        memoInput.addEventListener("change", function () {
+          var cur = getCbtState(activeId, idx);
+          cur.memo = memoInput.value;
+          saveCbtState(activeId, idx, cur);
+        });
+
+        card.appendChild(top);
+        card.appendChild(controls);
+        card.appendChild(memoInput);
+
+        var peers = document.createElement("div");
+        peers.className = "exam-peers";
+        members.forEach(function (m) {
+          if (m.id === activeId) return;
+          var pst = getCbtState(m.id, idx);
+          var chip = document.createElement("span");
+          chip.className = "exam-peer-chip" + (pst.done ? " ok" : "");
+          var txt = m.name + ": ";
+          if (pst.score) txt += pst.score + "점" + (pst.failSubject ? "(과락)" : "");
+          else txt += pst.done ? "완료" : "미응시";
+          chip.textContent = txt;
+          peers.appendChild(chip);
+        });
+        if (peers.children.length > 0) card.appendChild(peers);
+
+        container.appendChild(card);
+      })(i);
+    }
+  }
+
+  function renderExamSummary() {
+    var box = document.getElementById("examSummary");
+    if (!box) return;
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+    var total = EXAMS.length;
+    var c1 = 0, c2 = 0, c3 = 0;
+    EXAMS.forEach(function (ex) {
+      var rec = getExamState(activeId, ex.id);
+      if (rec.r1) c1++;
+      if (rec.r2) c2++;
+      if (rec.r3) c3++;
+    });
+
+    box.innerHTML = "";
+    var head = document.createElement("div");
+    head.className = "summary-head";
+    var title = document.createElement("span");
+    title.className = "summary-title";
+    title.textContent = "📝 기출 20회 회독 현황";
+    var main = document.createElement("span");
+    main.className = "summary-main";
+    main.textContent = "1회독 " + c1 + "/" + total;
+    head.appendChild(title);
+    head.appendChild(main);
+    box.appendChild(head);
+
+    var bar = document.createElement("div");
+    bar.className = "prog-bar";
+    var fill = document.createElement("div");
+    fill.className = "prog-fill";
+    fill.style.width = (total ? Math.round((c1 / total) * 100) : 0) + "%";
+    bar.appendChild(fill);
+    box.appendChild(bar);
+
+    var rounds = document.createElement("div");
+    rounds.className = "summary-rounds";
+    [[1, c1], [2, c2], [3, c3]].forEach(function (pair) {
+      var pill = document.createElement("span");
+      pill.className = "summary-pill" + (pair[1] ? " on" : "");
+      pill.textContent = pair[0] + "회독 " + pair[1] + "/" + total;
+      rounds.appendChild(pill);
+    });
+    box.appendChild(rounds);
+  }
+
+  function renderAll() {
+    renderMembers();
+    renderSubjects();
+    renderExamSummary();
+    renderExams();
+    renderCbt();
+    renderChat();
+  }
+
+  /* =======================================================
+     6-B. 💬 스터디 톡 (이 기기 저장)
+        메시지는 chat_msg_<id> 키 하나씩 따로 저장한다.
+        강의·기출·CBT 기록 키(pl_·ex_·cbt_·subnote_)는 건드리지 않는다.
+     ======================================================= */
+  var CHAT_PREFIX = "chat_msg_";
+  var CHAT_TEXT_MAX = 500;
+
+  function memberEmoji(idx) { return idx > 0 ? "👩" : "👨"; }
+
+  function chatHhmm(ts) {
+    var d = new Date(ts);
+    return (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+  }
+
+  function chatDayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+  }
+
+  function chatDayLabel(ts) {
+    var now = Date.now();
+    if (chatDayKey(ts) === chatDayKey(now)) return "오늘";
+    if (chatDayKey(ts) === chatDayKey(now - 86400000)) return "어제";
+    var d = new Date(ts);
+    return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() +
+      " (" + "일월화수목금토".charAt(d.getDay()) + ")";
+  }
+
+  function chatRecords() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(CHAT_PREFIX) !== 0) continue;
+        var raw = localStorage.getItem(key);
+        if (!raw) continue;
+        try {
+          var r = JSON.parse(raw);
+          if (r && typeof r.t === "string" && r.t && typeof r.m === "string" && typeof r.ts === "number") {
+            out.push({ id: key.slice(CHAT_PREFIX.length), m: r.m, n: typeof r.n === "string" ? r.n : "", t: r.t, ts: r.ts });
+          }
+        } catch (e) {}
+      }
+    } catch (e) {}
+    out.sort(function (a, b) {
+      if (a.ts !== b.ts) return a.ts - b.ts;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    return out;
+  }
+
+  function chatAutoGrow(node) {
+    if (!node || !node.style) return;
+    node.style.height = "auto";
+    node.style.height = Math.min(node.scrollHeight || 44, 132) + "px";
+  }
+
+  function sendChat() {
+    var input = document.getElementById("chatInput");
+    if (!input) return;
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+    var text = String(input.value || "").replace(/[\s\u00a0]+$/, "");
+    if (!text.replace(/\s/g, "")) { input.focus(); return; }
+    if (text.length > CHAT_TEXT_MAX) text = text.slice(0, CHAT_TEXT_MAX);
+
+    var idx = -1;
+    for (var i = 0; i < members.length; i++) if (members[i].id === activeId) idx = i;
+    var name = idx >= 0 ? members[idx].name : "";
+    var id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try {
+      localStorage.setItem(CHAT_PREFIX + id, JSON.stringify({ m: activeId, n: name, t: text, ts: Date.now() }));
+    } catch (e) {}
+
+    input.value = "";
+    chatAutoGrow(input);
+    renderChat();
+    var list = document.getElementById("chatList");
+    if (list) list.scrollTop = list.scrollHeight;
+    input.focus();
+  }
+
+  function deleteChat(id) {
+    try { localStorage.removeItem(CHAT_PREFIX + id); } catch (e) {}
+    renderChat();
+  }
+
+  function renderChat() {
+    var list = document.getElementById("chatList");
+    if (!list) return;
+
+    var members = getMembers();
+    var activeId = getActiveMemberId(members);
+    var activeIdx = -1;
+    for (var j = 0; j < members.length; j++) if (members[j].id === activeId) activeIdx = j;
+    var whoEmoji = document.getElementById("chatWhoEmoji");
+    var whoName = document.getElementById("chatWhoName");
+    if (whoEmoji) whoEmoji.textContent = activeIdx >= 0 ? memberEmoji(activeIdx) : "👤";
+    if (whoName) whoName.textContent = activeIdx >= 0 ? members[activeIdx].name : "스터디원";
+
+    var rows = chatRecords();
+    var prevTop = list.scrollTop;
+    var atBottom = (list.scrollHeight - list.scrollTop - list.clientHeight) < 56;
+    list.innerHTML = "";
+
+    if (!rows.length) {
+      var empty = document.createElement("div");
+      empty.className = "chat-empty";
+      empty.appendChild(document.createTextNode("아직 주고받은 메시지가 없습니다."));
+      empty.appendChild(document.createElement("br"));
+      empty.appendChild(document.createTextNode("첫 메시지를 남겨 보세요 👋"));
+      list.appendChild(empty);
+    } else {
+      var lastDay = "";
+      rows.forEach(function (msg) {
+        var dk = chatDayKey(msg.ts);
+        if (dk !== lastDay) {
+          lastDay = dk;
+          var day = document.createElement("div");
+          day.className = "chat-day";
+          day.textContent = chatDayLabel(msg.ts);
+          list.appendChild(day);
+        }
+        var idx = -1;
+        for (var k = 0; k < members.length; k++) if (members[k].id === msg.m) idx = k;
+        var emoji = idx >= 0 ? memberEmoji(idx) : "👤";
+        var name = idx >= 0 ? members[idx].name : (msg.n || "알 수 없음");
+        var mine = msg.m === activeId;
+
+        var row = document.createElement("div");
+        row.className = "chat-row " + (mine ? "mine" : "theirs");
+        var meta = document.createElement("div");
+        meta.className = "chat-meta";
+        var nameEl = document.createElement("span");
+        nameEl.className = "chat-name";
+        nameEl.textContent = emoji + " " + name;
+        meta.appendChild(nameEl);
+        var timeEl = document.createElement("span");
+        timeEl.textContent = chatHhmm(msg.ts);
+        meta.appendChild(timeEl);
+        if (mine) {
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "chat-del";
+          delBtn.textContent = "삭제";
+          delBtn.setAttribute("data-chat-del", msg.id);
+          meta.appendChild(delBtn);
+        }
+        row.appendChild(meta);
+        var bubble = document.createElement("div");
+        bubble.className = "chat-bubble";
+        bubble.textContent = msg.t;
+        row.appendChild(bubble);
+        list.appendChild(row);
+      });
+    }
+
+    if (atBottom) list.scrollTop = list.scrollHeight;
+    else list.scrollTop = prevTop;
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  document.querySelectorAll("#examFilters .chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      document.querySelectorAll("#examFilters .chip").forEach(function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+      currentExamFilter = chip.getAttribute("data-filter");
+      renderExams();
+    });
+  });
+
+  document.getElementById("addCbtBtn").addEventListener("click", function () {
+    setCbtCount(getCbtCount() + 1);
+    renderAll();
+  });
+
+  // 💬 스터디 톡
+  (function () {
+    var chatInput = document.getElementById("chatInput");
+    if (chatInput) {
+      chatInput.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" || ev.shiftKey) return;
+        if (ev.isComposing || ev.keyCode === 229) return;
+        ev.preventDefault();
+        sendChat();
+      });
+      chatInput.addEventListener("input", function () { chatAutoGrow(chatInput); });
+    }
+    var sendBtn = document.getElementById("chatSend");
+    if (sendBtn) sendBtn.addEventListener("click", sendChat);
+    var listEl = document.getElementById("chatList");
+    if (listEl) {
+      listEl.addEventListener("click", function (ev) {
+        var node = ev.target;
+        while (node && node !== listEl && !(node.getAttribute && node.getAttribute("data-chat-del"))) {
+          node = node.parentNode;
+        }
+        if (!node || node === listEl || !node.getAttribute) return;
+        deleteChat(node.getAttribute("data-chat-del"));
+      });
+    }
+  })();
+
+  document.getElementById("addMemberBtn").addEventListener("click", function () {
+    editingMemberId = null;
+    var ed = document.getElementById("memberEditor");
+    var inp = document.getElementById("memberNameInput");
+    inp.value = "";
+    ed.style.display = "flex";
+    inp.focus();
+  });
+
+  document.getElementById("cancelMemberBtn").addEventListener("click", function () {
+    document.getElementById("memberEditor").style.display = "none";
+  });
+
+  document.getElementById("saveMemberBtn").addEventListener("click", function () {
+    var val = document.getElementById("memberNameInput").value.trim();
+    if (!val) return;
+    var members = getMembers();
+    if (editingMemberId) {
+      members = members.map(function (m) {
+        return m.id === editingMemberId ? { id: m.id, name: val } : m;
+      });
+    } else {
+      var newId = "m" + Date.now();
+      members.push({ id: newId, name: val });
+      setActiveMemberId(newId);
+    }
+    saveMembers(members);
+    document.getElementById("memberEditor").style.display = "none";
+    renderAll();
+  });
+
+  updateDday();
+  renderAll();
+})();
+</script>
+</body>
+</html>

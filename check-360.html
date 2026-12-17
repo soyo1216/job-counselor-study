@@ -9,6 +9,12 @@
 </style>
 </head>
 <body>
-<iframe src="./index.html"></iframe>
+<iframe id="frame" src="./index.html"></iframe>
+<script>
+  (function () {
+    var p = new URLSearchParams(location.search).get("p");
+    if (p) document.getElementById("frame").src = "./" + p;
+  })();
+</script>
 </body>
 </html>
