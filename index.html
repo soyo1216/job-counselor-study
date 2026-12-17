@@ -378,6 +378,7 @@
     padding: 6px 0;
   }
   .tab-btn {
+    position: relative;
     padding: 10px 6px;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -421,6 +422,50 @@
   .chat-live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); flex: 0 0 auto; }
   .chat-live[data-state="local"] .dot { background: var(--warn); }
   .chat-live[data-state="error"] .dot { background: var(--danger); }
+
+  /* 스터디 톡 안 읽은 배지 · 알림 토글 */
+  .tab-badge {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 17px;
+    text-align: center;
+    letter-spacing: 0;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .tab-btn.active .tab-badge { box-shadow: 0 0 0 2px var(--bg); }
+  .tab-badge[hidden] { display: none; }
+  .chat-head-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .chat-notify {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chat-notify.on {
+    background: var(--mate-soft);
+    border-color: var(--mate);
+    color: var(--mate);
+  }
 
   .chat-list {
     display: flex;
@@ -1096,6 +1141,9 @@
   @media (max-width: 380px) {
     .tab-btn { font-size: 11px; padding: 9px 2px; }
     .chat-who { font-size: 12.5px; }
+    .chat-head { gap: 6px; padding: 9px 10px; }
+    .chat-head-right { gap: 6px; }
+    .chat-notify { padding: 5px 8px; font-size: 11px; }
     .chat-bubble { font-size: 13.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1143,7 +1191,7 @@
     <button class="tab-btn active" data-tab="lectures" type="button" role="tab">🎬 1. 유튜브 이론</button>
     <button class="tab-btn" data-tab="exams" type="button" role="tab">📝 2. 기출문제</button>
     <button class="tab-btn" data-tab="cbt" type="button" role="tab">💻 3. 전자 CBT</button>
-    <button class="tab-btn" data-tab="chat" type="button" role="tab">💬 4. 스터디 톡</button>
+    <button class="tab-btn" data-tab="chat" type="button" role="tab">💬 4. 스터디 톡<span class="tab-badge" id="chatTabBadge" aria-hidden="true" hidden></span></button>
   </nav>
 
   <!-- 1. 유튜브 무료 이론 강의 -->
@@ -1260,9 +1308,12 @@
           <span id="chatWhoName">현호</span>
           <span class="tag">로 보내기</span>
         </div>
-        <div class="chat-live" id="chatLive" data-state="local">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="chatLiveText">이 기기에만 저장</span>
+        <div class="chat-head-right">
+          <div class="chat-live" id="chatLive" data-state="local">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="chatLiveText">이 기기에만 저장</span>
+          </div>
+          <button class="chat-notify" id="chatNotifyBtn" type="button" aria-pressed="false">🔔 알림 켜기</button>
         </div>
       </div>
       <div class="chat-list" id="chatList" aria-live="polite" aria-label="스터디 톡 메시지"></div>
@@ -2157,6 +2208,7 @@
     renderExams();
     renderCbt();
     renderChat();
+    chatRefresh();
   }
 
   /* =======================================================
@@ -2369,6 +2421,249 @@
   }
 
   /* =======================================================
+     6-C. 🔔 스터디 톡 배지 · 알림
+        · 내가 아닌 다른 스터디원의 새 메시지가 왔는데 스터디 톡을
+          보고 있지 않으면 탭 배지와 문서 제목((N))으로 알려 준다.
+        · 읽은 시각(lastReadTs)은 기기별 localStorage에만 둔다(방 기록은 건드리지 않는다).
+          처음 접속한 기기는 이미 있던 메시지를 안 읽은 것으로 세지 않는다.
+        · 알림 권한은 버튼을 눌렀을 때만 요청하고, 알림음은 Web Audio로 직접 만든다.
+     ======================================================= */
+  var CHAT_READ_KEY = "jcs_web_chat_read_v1";
+  var CHAT_NOTIFY_KEY = "jcs_web_chat_notify_v1";
+  var CHAT_TITLE = document.title || "🎯 직상 2급 합격 메이트";
+  var chatRead = {};        // { 스터디원id: 마지막으로 읽은 메시지 시각 }
+  var notifyOn = false;     // 사용자가 알림을 켰는지
+  var chatNotifiedTs = 0;   // 마지막으로 알림을 띄운 메시지 시각
+  var chatPrimed = false;   // 이 기기의 기준점(처음 본 시점)을 잡았는지
+  var audioCtx = null;
+
+  function chatLoadPrefs() {
+    notifyOn = lsGet(CHAT_NOTIFY_KEY) === "1";
+    chatRead = {};
+    var raw = lsGet(CHAT_READ_KEY);
+    if (!raw) return;
+    try {
+      var parsed = JSON.parse(raw);
+      if (isObj(parsed) && !Array.isArray(parsed)) chatRead = parsed;
+    } catch (e) {}
+  }
+
+  function chatSaveRead() {
+    lsSet(CHAT_READ_KEY, JSON.stringify(chatRead));
+  }
+
+  function chatMarkOf(mid) {
+    var v = chatRead[mid];
+    return typeof v === "number" && isFinite(v) ? v : 0;
+  }
+
+  function chatLatestTs() {
+    var rows = chatRecords();
+    return rows.length ? rows[rows.length - 1].ts : 0;
+  }
+
+  // 처음 접속한 기기(또는 새로 추가된 스터디원)는 그 순간까지의 최신 메시지를
+  // 읽은 것으로 보고, 과거 메시지가 알림·배지로 폭주하지 않게 한다.
+  function chatPrime() {
+    var latest = chatLatestTs();
+    var members = getMembers();
+    var changed = false;
+    for (var i = 0; i < members.length; i++) {
+      var mid = members[i].id;
+      if (typeof chatRead[mid] !== "number") { chatRead[mid] = latest; changed = true; }
+    }
+    if (!chatPrimed && latest > chatNotifiedTs) chatNotifiedTs = latest;
+    if (changed) chatSaveRead();
+    chatPrimed = true;
+  }
+
+  function chatViewing() {
+    var panel = document.getElementById("tab-chat");
+    return !!panel && panel.classList.contains("active") && !document.hidden;
+  }
+
+  // 내가 보낸 것이 아닌, 마지막으로 읽은 시각 뒤에 온 메시지
+  function chatUnreadRows() {
+    var activeId = getActiveId();
+    var mark = chatMarkOf(activeId);
+    var rows = chatRecords();
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].m === activeId) continue;
+      if (rows[i].ts > mark) out.push(rows[i]);
+    }
+    return out;
+  }
+
+  function chatMarkRead() {
+    var latest = chatLatestTs();
+    var mid = getActiveId();
+    if (latest > chatMarkOf(mid)) { chatRead[mid] = latest; chatSaveRead(); }
+  }
+
+  function chatUpdateBadge() {
+    var n = chatPrimed ? chatUnreadRows().length : 0;
+    var badge = document.getElementById("chatTabBadge");
+    if (badge) {
+      if (n > 0) {
+        badge.textContent = n > 99 ? "99+" : String(n);
+        badge.hidden = false;
+      } else {
+        badge.textContent = "";
+        badge.hidden = true;
+      }
+    }
+    document.title = n > 0 ? "(" + n + ") " + CHAT_TITLE : CHAT_TITLE;
+    var tab = document.querySelector('.tab-btn[data-tab="chat"]');
+    if (tab) {
+      if (n > 0) tab.setAttribute("aria-label", "💬 4. 스터디 톡, 안 읽은 메시지 " + n + "개");
+      else tab.removeAttribute("aria-label");
+    }
+    return n;
+  }
+
+  // 스터디 톡을 보고 있으면 읽은 시각을 갱신하고 배지를 지운다.
+  function chatRefresh() {
+    if (chatPrimed && chatViewing()) chatMarkRead();
+    return chatUpdateBadge();
+  }
+
+  // 동기화·탭 전환·창 복귀 때마다: 안 읽은 수를 갱신하고 필요하면 알림을 띄운다.
+  function chatCheck() {
+    if (!chatPrimed) { chatUpdateBadge(); return; }
+    if (chatViewing()) { chatMarkRead(); chatUpdateBadge(); return; }
+    var pending = chatUnreadRows();
+    chatUpdateBadge();
+    if (!pending.length) return;
+    var newest = pending[pending.length - 1];
+    if (newest.ts <= chatNotifiedTs) return;
+    chatNotifiedTs = newest.ts;
+    chatAlert(newest, pending.length);
+  }
+
+  function chatAlert(msg, count) {
+    if (!notifyOn) return;
+    chatDing();
+    // 알림 미지원 환경(미니앱 일부 화면 등)에서는 소리만 울리고 조용히 지나간다.
+    if (typeof window.Notification !== "function") return;
+    try {
+      if (window.Notification.permission !== "granted") return;
+      var body = chatSenderLabel(msg.m, msg.n) + ": " + String(msg.t).replace(/\s+/g, " ");
+      if (count > 1) body = "새 메시지 " + count + "개 · " + body;
+      if (body.length > 120) body = body.slice(0, 119) + "…";
+      var note = new window.Notification(CHAT_TITLE, {
+        body: body,
+        tag: "jcs-chat",
+        renotify: true,
+        lang: "ko"
+      });
+      note.onclick = function () {
+        try { window.focus(); } catch (e) {}
+        activateTab("chat");
+        try { note.close(); } catch (e) {}
+      };
+    } catch (e) {}
+  }
+
+  function chatAudio() {
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!audioCtx) {
+      try { audioCtx = new Ctor(); } catch (e) { audioCtx = null; }
+    }
+    return audioCtx;
+  }
+
+  // 짧은 2음 딩동(외부 음원 없이 Web Audio로 생성). 막혀 있으면 조용히 넘어간다.
+  function chatDing() {
+    var ctx = chatAudio();
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended" && typeof ctx.resume === "function") ctx.resume();
+      var t0 = ctx.currentTime + 0.01;
+      var tones = [[880, 0], [1318.5, 0.15]];
+      for (var i = 0; i < tones.length; i++) {
+        var at = t0 + tones[i][1];
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(tones[i][0], at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.18, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + 0.34);
+      }
+    } catch (e) {}
+  }
+
+  function chatUpdateNotifyBtn() {
+    var btn = document.getElementById("chatNotifyBtn");
+    if (!btn) return;
+    var supported = typeof window.Notification === "function";
+    var granted = supported && window.Notification.permission === "granted";
+    btn.textContent = notifyOn ? "🔔 알림 켜짐" : "🔔 알림 켜기";
+    btn.classList.toggle("on", !!(notifyOn && (granted || !supported)));
+    btn.setAttribute("aria-pressed", notifyOn ? "true" : "false");
+    var hint;
+    if (!supported) hint = "이 브라우저는 화면 알림을 지원하지 않아 알림음만 울립니다";
+    else if (notifyOn && !granted) {
+      hint = window.Notification.permission === "denied"
+        ? "브라우저가 알림을 막고 있습니다 · 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요"
+        : "알림 권한을 허용하면 화면 알림도 함께 옵니다";
+    } else hint = notifyOn ? "새 메시지가 오면 알려 드립니다 · 눌러서 끄기" : "새 메시지 알림과 알림음을 켭니다";
+    btn.title = hint;
+    btn.setAttribute("aria-label", "스터디 톡 새 메시지 알림 " + (notifyOn ? "끄기" : "켜기"));
+  }
+
+  function chatToggleNotify() {
+    if (notifyOn) {
+      notifyOn = false;
+      lsSet(CHAT_NOTIFY_KEY, "0");
+      chatUpdateNotifyBtn();
+      toast("스터디 톡 알림을 껐습니다");
+      return;
+    }
+
+    notifyOn = true;
+    lsSet(CHAT_NOTIFY_KEY, "1");
+    chatUpdateNotifyBtn();
+    // 사용자가 누른 이 순간에 AudioContext를 열어 두어야 알림음이 차단되지 않는다.
+    chatAudio();
+    if (audioCtx && audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+
+    if (typeof window.Notification !== "function") {
+      toast("알림음을 켰습니다 · 이 브라우저는 화면 알림을 지원하지 않아요");
+      return;
+    }
+    if (window.Notification.permission === "granted") {
+      toast("알림을 켰습니다 · 새 메시지가 오면 알려 드릴게요");
+      return;
+    }
+    if (window.Notification.permission === "denied") {
+      toast("브라우저가 알림을 막고 있어요 · 주소창 왼쪽에서 이 사이트 알림을 허용해 주세요");
+      return;
+    }
+
+    var done = function (perm) {
+      chatUpdateNotifyBtn();
+      if (perm === "granted") toast("알림을 켰습니다 · 새 메시지가 오면 알려 드릴게요");
+      else toast("알림 권한이 거부되어 알림음만 울립니다");
+    };
+    try {
+      var req = window.Notification.requestPermission();
+      if (req && typeof req.then === "function") req.then(done, function () { chatUpdateNotifyBtn(); });
+      else window.Notification.requestPermission(done);
+    } catch (e) {
+      chatUpdateNotifyBtn();
+    }
+  }
+
+  /* =======================================================
      7. 동기화 (Firebase Realtime Database REST)
      ======================================================= */
   var syncCfg = null;
@@ -2474,6 +2769,8 @@
         if (normalized) st = mergeNode(st, normalized);
         var changed = JSON.stringify(st) !== before;
         if (changed) { saveState(); renderAll(); }
+        if (!chatPrimed) chatPrime();   // 첫 데이터를 받은 뒤 기준점을 잡는다(과거 메시지 폭주 방지)
+        chatCheck();
         if (dirty || changed) {
           return fetchJson(ep, "PUT", st);
         }
@@ -2704,21 +3001,28 @@
   /* =======================================================
      10. 이벤트 연결
      ======================================================= */
-  function bindEvents() {
-    var tabsEl = document.querySelectorAll(".tabs")[0];
+  function activateTab(name) {
+    document.querySelectorAll(".tab-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === name);
+    });
+    document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
+    var panel = document.getElementById("tab-" + name);
+    if (panel) panel.classList.add("active");
 
+    var tabsEl = document.querySelectorAll(".tabs")[0];
+    // 긴 목록을 보다가 탭을 바꾸면 탭 위치로 올려 준다
+    if (tabsEl && window.scrollTo && typeof tabsEl.offsetTop === "number" &&
+        window.scrollY > tabsEl.offsetTop) {
+      window.scrollTo(0, tabsEl.offsetTop);
+    }
+    // 스터디 톡으로 오면 그 자리에서 읽은 것으로 본다(배지·제목 초기화)
+    if (name === "chat") chatRefresh();
+  }
+
+  function bindEvents() {
     document.querySelectorAll(".tab-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
-        document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
-        btn.classList.add("active");
-        var panel = document.getElementById("tab-" + btn.getAttribute("data-tab"));
-        if (panel) panel.classList.add("active");
-        // 긴 목록을 보다가 탭을 바꾸면 탭 위치로 올려 준다
-        if (tabsEl && window.scrollTo && typeof tabsEl.offsetTop === "number" &&
-            window.scrollY > tabsEl.offsetTop) {
-          window.scrollTo(0, tabsEl.offsetTop);
-        }
+        activateTab(btn.getAttribute("data-tab"));
       });
     });
 
@@ -2790,6 +3094,8 @@
     }
     var chatSendBtn = document.getElementById("chatSend");
     if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
+    var chatNotifyBtn = document.getElementById("chatNotifyBtn");
+    if (chatNotifyBtn) chatNotifyBtn.addEventListener("click", chatToggleNotify);
     var chatListEl = document.getElementById("chatList");
     if (chatListEl) {
       chatListEl.addEventListener("click", function (ev) {
@@ -2812,9 +3118,11 @@
 
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && syncCfg) doSync(false);
+      else chatCheck();
     });
     window.addEventListener("focus", function () {
       if (syncCfg) doSync(false);
+      else chatCheck();
     });
     window.addEventListener("online", function () {
       if (syncCfg) doSync(false);
@@ -2841,18 +3149,23 @@
     modal = document.getElementById("settingsModal");
     st = loadState();
     syncCfg = loadSyncCfg();
+    chatLoadPrefs();
 
     bindEvents();
     updateDday();
     renderAll();
     updateSyncUI();
+    chatUpdateNotifyBtn();
+    // 동기화를 쓰지 않는 기기는 지금 있는 메시지를 기준점으로 잡는다.
+    if (!syncCfg) chatPrime();
 
     if (syncCfg) {
       setTimeout(function () { doSync(false); }, 300);
     }
 
+    // 창이 가려져 있어도 새 메시지를 받아 배지·알림으로 알려 준다.
     setInterval(function () {
-      if (syncCfg && !document.hidden) doSync(false);
+      if (syncCfg) doSync(false);
     }, SYNC_INTERVAL);
 
     setInterval(updateDday, 60 * 60 * 1000);
