@@ -368,7 +368,7 @@
   /* ---------- tabs ---------- */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-bottom: 12px;
     position: sticky;
@@ -400,6 +400,118 @@
 
   .panel { display: none; }
   .panel.active { display: block; }
+
+  /* 💬 스터디 톡 */
+  .chat-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .chat-who { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; min-width: 0; }
+  .chat-who .tag { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+  .chat-live { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); }
+  .chat-live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); flex: 0 0 auto; }
+  .chat-live[data-state="local"] .dot { background: var(--warn); }
+  .chat-live[data-state="error"] .dot { background: var(--danger); }
+
+  .chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 10px;
+    min-height: 220px;
+    max-height: min(56vh, 480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-sub);
+    scroll-behavior: auto;
+  }
+  .chat-empty {
+    margin: auto;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .chat-day {
+    align-self: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+  .chat-row { display: flex; flex-direction: column; gap: 3px; max-width: 88%; min-width: 0; }
+  .chat-row.mine { align-self: flex-end; align-items: flex-end; }
+  .chat-row.theirs { align-self: flex-start; align-items: flex-start; }
+  .chat-meta { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); padding: 0 3px; }
+  .chat-name { font-weight: 700; color: var(--text); }
+  .chat-bubble {
+    padding: 9px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .chat-row.theirs .chat-bubble { border-bottom-left-radius: 5px; }
+  .chat-row.mine .chat-bubble { background: var(--text); color: var(--bg); border-color: var(--text); border-bottom-right-radius: 5px; }
+  .chat-del {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .chat-del:hover { background: var(--danger-soft); color: var(--danger); }
+
+  .chat-compose { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-compose textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    resize: none;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    max-height: 132px;
+  }
+  .chat-compose textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .chat-send {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chat-hint { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-muted); }
 
   /* ---------- subjects ---------- */
   .banner-row {
@@ -965,7 +1077,10 @@
     .hero { padding: 14px 14px 12px; border-radius: 14px; }
     .hero h1 { font-size: 18px; }
     .member-grid { grid-template-columns: 1fr; }
-    .tab-btn { font-size: 11.5px; padding: 10px 3px; }
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tab-btn { font-size: 11.5px; padding: 9px 3px; white-space: normal; line-height: 1.3; }
+    .chat-list { max-height: 58vh; }
+    .chat-row { max-width: 92%; }
     .lec-grid { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; }
     .lec-tile { padding: 10px 2px; font-size: 12px; }
     .modal-backdrop { align-items: flex-end; padding: 0; }
@@ -979,7 +1094,9 @@
     .modal-body { padding: 12px 14px calc(16px + env(safe-area-inset-bottom)); }
   }
   @media (max-width: 380px) {
-    .tab-btn { font-size: 11px; padding: 10px 2px; }
+    .tab-btn { font-size: 11px; padding: 9px 2px; }
+    .chat-who { font-size: 12.5px; }
+    .chat-bubble { font-size: 13.5px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
@@ -1026,6 +1143,7 @@
     <button class="tab-btn active" data-tab="lectures" type="button" role="tab">🎬 1. 유튜브 이론</button>
     <button class="tab-btn" data-tab="exams" type="button" role="tab">📝 2. 기출문제</button>
     <button class="tab-btn" data-tab="cbt" type="button" role="tab">💻 3. 전자 CBT</button>
+    <button class="tab-btn" data-tab="chat" type="button" role="tab">💬 4. 스터디 톡</button>
   </nav>
 
   <!-- 1. 유튜브 무료 이론 강의 -->
@@ -1131,6 +1249,29 @@
       </div>
     </div>
     <div class="cards-grid two-col" id="cbtContainer"></div>
+  </section>
+
+  <!-- 4. 💬 스터디 톡 -->
+  <section id="tab-chat" class="panel">
+    <div class="chat-wrap">
+      <div class="chat-head">
+        <div class="chat-who">
+          <span id="chatWhoEmoji" aria-hidden="true">👨</span>
+          <span id="chatWhoName">현호</span>
+          <span class="tag">로 보내기</span>
+        </div>
+        <div class="chat-live" id="chatLive" data-state="local">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="chatLiveText">이 기기에만 저장</span>
+        </div>
+      </div>
+      <div class="chat-list" id="chatList" aria-live="polite" aria-label="스터디 톡 메시지"></div>
+      <div class="chat-compose">
+        <textarea id="chatInput" rows="1" placeholder="메시지를 입력하세요 (Enter 전송 · Shift+Enter 줄바꿈)" maxlength="500" autocomplete="off"></textarea>
+        <button class="chat-send" id="chatSend" type="button">전송</button>
+      </div>
+      <p class="chat-hint">위 <b>스터디원 현황</b>에서 카드를 눌러 보내는 사람을 바꿀 수 있어요. 동기화가 연결되어 있으면 상대 기기에도 몇 초 안에 도착하고, 오프라인일 때 보낸 메시지도 연결되면 함께 올라갑니다.</p>
+    </div>
   </section>
 </div>
 
@@ -1293,6 +1434,7 @@
       notes: {},
       exams: {},
       cbt: {},
+      chat: {},
       cbtCount: { n: DEFAULT_CBT_COUNT, ts: 1 }
     };
   }
@@ -1412,7 +1554,7 @@
       }
       if (list.length) out.members = list;
     }
-    ["lectures", "notes", "exams", "cbt"].forEach(function (k) {
+    ["lectures", "notes", "exams", "cbt", "chat"].forEach(function (k) {
       if (isObj(raw[k])) out[k] = asMap(raw[k]);
     });
     if (isObj(raw.cbtCount) && typeof raw.cbtCount.n === "number" && raw.cbtCount.n > 0) {
@@ -2014,6 +2156,7 @@
     renderExamSummary();
     renderExams();
     renderCbt();
+    renderChat();
   }
 
   /* =======================================================
@@ -2065,6 +2208,164 @@
     }
     closeMemberEditor();
     commit();
+  }
+
+  /* =======================================================
+     6-B. 💬 스터디 톡
+        메시지는 st.chat 아래에 메시지별 고유 키로만 쌓는다.
+        lectures·notes·exams·cbt 기록은 읽지도 쓰지도 않아 손상되지 않는다.
+        삭제는 기록을 없애지 않고 del 표시(tombstone)를 남겨 상대 기기에도 전파한다.
+        저장 형태: rooms/{방}/chat/{메시지id} = { m: 보낸사람id, n: 이름, t: 본문, ts: 시각[, del: 1] }
+     ======================================================= */
+  var CHAT_TEXT_MAX = 500;
+
+  function memberEmoji(idx) { return idx > 0 ? "👩" : "👨"; }
+
+  function memberIndex(mid) {
+    for (var i = 0; i < st.members.length; i++) {
+      if (st.members[i].id === mid) return i;
+    }
+    return -1;
+  }
+
+  function chatSenderLabel(mid, fallbackName) {
+    var idx = memberIndex(mid);
+    var emoji = idx >= 0 ? memberEmoji(idx) : "👤";
+    var name = idx >= 0 ? st.members[idx].name : (fallbackName || "알 수 없음");
+    return emoji + " " + name;
+  }
+
+  function chatId() {
+    return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function chatRecords() {
+    var out = [];
+    var src = st.chat;
+    if (!isObj(src)) return out;
+    for (var k in src) {
+      if (!hasOwn(src, k)) continue;
+      var r = src[k];
+      if (!isRec(r) || r.del) continue;
+      if (typeof r.m !== "string") continue;
+      if (typeof r.t !== "string" || !r.t.replace(/\s/g, "")) continue;
+      out.push({ id: k, m: r.m, n: typeof r.n === "string" ? r.n : "", t: r.t, ts: r.ts });
+    }
+    out.sort(function (a, b) {
+      if (a.ts !== b.ts) return a.ts - b.ts;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    return out;
+  }
+
+  function chatHhmm(ts) {
+    var d = new Date(ts);
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function chatDayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function chatDayLabel(ts) {
+    var now = Date.now();
+    if (chatDayKey(ts) === chatDayKey(now)) return "오늘";
+    if (chatDayKey(ts) === chatDayKey(now - 86400000)) return "어제";
+    var d = new Date(ts);
+    return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() +
+      " (" + "일월화수목금토".charAt(d.getDay()) + ")";
+  }
+
+  function chatAutoGrow(node) {
+    if (!node || !node.style) return;
+    node.style.height = "auto";
+    node.style.height = Math.min(node.scrollHeight || 44, 132) + "px";
+  }
+
+  function sendChat() {
+    var input = document.getElementById("chatInput");
+    if (!input) return;
+    var text = String(input.value || "").replace(/[\s\u00a0]+$/, "");
+    if (!text.replace(/\s/g, "")) { input.focus(); return; }
+    if (text.length > CHAT_TEXT_MAX) text = text.slice(0, CHAT_TEXT_MAX);
+
+    var mid = getActiveId();
+    var idx = memberIndex(mid);
+    var name = idx >= 0 ? st.members[idx].name : "";
+    slot(st, "chat")[chatId()] = { m: mid, n: name, t: text, ts: Date.now() };
+
+    input.value = "";
+    chatAutoGrow(input);
+    commit();
+    var list = document.getElementById("chatList");
+    if (list) list.scrollTop = list.scrollHeight;
+    input.focus();
+  }
+
+  function deleteChat(id) {
+    var rec = st.chat && st.chat[id];
+    if (!rec || rec.del) return;
+    if (rec.m !== getActiveId()) { toast("내가 보낸 메시지만 삭제할 수 있어요"); return; }
+    rec.del = 1;
+    rec.t = "";
+    rec.ts = Date.now();
+    commit();
+    toast("메시지를 삭제했습니다");
+  }
+
+  function renderChat() {
+    var list = document.getElementById("chatList");
+    if (!list) return;
+
+    var activeId = getActiveId();
+    var activeIdx = memberIndex(activeId);
+    var whoEmoji = document.getElementById("chatWhoEmoji");
+    var whoName = document.getElementById("chatWhoName");
+    if (whoEmoji) whoEmoji.textContent = activeIdx >= 0 ? memberEmoji(activeIdx) : "👤";
+    if (whoName) whoName.textContent = activeIdx >= 0 ? st.members[activeIdx].name : "스터디원";
+
+    var rows = chatRecords();
+    var prevTop = list.scrollTop;
+    var atBottom = (list.scrollHeight - list.scrollTop - list.clientHeight) < 56;
+
+    list.textContent = "";
+
+    if (!rows.length) {
+      var empty = el("div", "chat-empty");
+      empty.appendChild(el("span", null, "아직 주고받은 메시지가 없습니다."));
+      empty.appendChild(document.createElement("br"));
+      empty.appendChild(el("span", null, "첫 메시지를 남겨 보세요 👋"));
+      list.appendChild(empty);
+    } else {
+      var lastDay = "";
+      for (var i = 0; i < rows.length; i++) {
+        var msg = rows[i];
+        var dk = chatDayKey(msg.ts);
+        if (dk !== lastDay) {
+          lastDay = dk;
+          list.appendChild(el("div", "chat-day", chatDayLabel(msg.ts)));
+        }
+        var mine = msg.m === activeId;
+        var row = el("div", "chat-row " + (mine ? "mine" : "theirs"));
+        var meta = el("div", "chat-meta");
+        meta.appendChild(el("span", "chat-name", chatSenderLabel(msg.m, msg.n)));
+        meta.appendChild(el("span", "chat-time", chatHhmm(msg.ts)));
+        if (mine) {
+          var delBtn = el("button", "chat-del", "삭제");
+          delBtn.type = "button";
+          delBtn.setAttribute("data-chat-del", msg.id);
+          delBtn.setAttribute("title", "이 메시지 삭제");
+          meta.appendChild(delBtn);
+        }
+        row.appendChild(meta);
+        row.appendChild(el("div", "chat-bubble", msg.t));
+        list.appendChild(row);
+      }
+    }
+
+    if (atBottom) list.scrollTop = list.scrollHeight;
+    else list.scrollTop = prevTop;
   }
 
   /* =======================================================
@@ -2215,6 +2516,7 @@
   }
 
   function updateSyncUI() {
+    updateChatLive();
     var pill = document.getElementById("syncPill");
     var text = document.getElementById("syncPillText");
     var detail = document.getElementById("syncDetail");
@@ -2253,6 +2555,25 @@
       detail.appendChild(errLine);
     } else {
       detail.appendChild(document.createTextNode("마지막 동기화: " + (sync.lastOk ? timeText(sync.lastOk) : "아직 없음")));
+    }
+  }
+
+  function updateChatLive() {
+    var live = document.getElementById("chatLive");
+    var liveText = document.getElementById("chatLiveText");
+    if (!live || !liveText) return;
+    if (!syncCfg) {
+      live.setAttribute("data-state", "local");
+      liveText.textContent = "이 기기에만 저장";
+    } else if (sync.err === "error") {
+      live.setAttribute("data-state", "error");
+      liveText.textContent = "동기화 오류 · 메시지는 기기에 남아 있음";
+    } else if (sync.busy) {
+      live.setAttribute("data-state", "ok");
+      liveText.textContent = "동기화 중…";
+    } else {
+      live.setAttribute("data-state", "ok");
+      liveText.textContent = "실시간 공유 중 · " + (sync.lastOk ? chatHhmm(sync.lastOk) : "대기");
     }
   }
 
@@ -2454,6 +2775,32 @@
     document.getElementById("cfgRoom").addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") { ev.preventDefault(); connectSync(); }
     });
+
+    // 💬 스터디 톡
+    var chatInput = document.getElementById("chatInput");
+    if (chatInput) {
+      chatInput.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" || ev.shiftKey) return;
+        // 한글 IME 조합 중(ev.isComposing / keyCode 229)의 Enter는 조합 확정용이므로 전송하지 않는다.
+        if (ev.isComposing || ev.keyCode === 229) return;
+        ev.preventDefault();
+        sendChat();
+      });
+      chatInput.addEventListener("input", function () { chatAutoGrow(chatInput); });
+    }
+    var chatSendBtn = document.getElementById("chatSend");
+    if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
+    var chatListEl = document.getElementById("chatList");
+    if (chatListEl) {
+      chatListEl.addEventListener("click", function (ev) {
+        var node = ev.target;
+        while (node && node !== chatListEl && !(node.getAttribute && node.getAttribute("data-chat-del"))) {
+          node = node.parentNode;
+        }
+        if (!node || node === chatListEl || !node.getAttribute) return;
+        deleteChat(node.getAttribute("data-chat-del"));
+      });
+    }
 
     document.getElementById("exportBtn").addEventListener("click", exportJson);
     document.getElementById("importInput").addEventListener("change", function (ev) {
