@@ -149,37 +149,6 @@
   }
   .schedule-pill strong { color: var(--text); font-weight: 600; }
 
-  .sync-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-sub);
-    color: var(--text-muted);
-    border-radius: 999px;
-    padding: 5px 11px 5px 9px;
-    font-size: 11.5px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    max-width: 100%;
-    text-align: left;
-  }
-  .sync-pill .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--text-muted);
-    flex-shrink: 0;
-  }
-  .sync-pill[data-state="ok"] { color: var(--pass); border-color: var(--pass); background: var(--pass-soft); }
-  .sync-pill[data-state="ok"] .dot { background: var(--pass); }
-  .sync-pill[data-state="busy"] .dot { background: var(--warn); animation: pulse 1s infinite; }
-  .sync-pill[data-state="error"] { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
-  .sync-pill[data-state="error"] .dot { background: var(--danger); }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
-
   /* ---------- members ---------- */
   .members-section {
     background: var(--surface);
@@ -418,11 +387,6 @@
   }
   .chat-who { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; min-width: 0; }
   .chat-who .tag { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
-  .chat-live { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); }
-  .chat-live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); flex: 0 0 auto; }
-  .chat-live[data-state="local"] .dot { background: var(--warn); }
-  .chat-live[data-state="error"] .dot { background: var(--danger); }
-
   /* 스터디 톡 안 읽은 배지 · 알림 토글 */
   .tab-badge {
     position: absolute;
@@ -1169,9 +1133,6 @@
       <div class="schedule-pill"><strong>📅 필기시험</strong> 2027.02.12~03.02</div>
       <div class="schedule-pill"><strong>✅ 합격기준</strong> 과목 40↑ · 평균 60↑</div>
     </div>
-    <button class="sync-pill" id="syncPill" type="button" data-state="local">
-      <span class="dot"></span><span id="syncPillText">이 기기에만 저장 중 · 눌러서 동기화 설정</span>
-    </button>
   </header>
 
   <section class="members-section">
@@ -1309,10 +1270,6 @@
           <span class="tag">로 보내기</span>
         </div>
         <div class="chat-head-right">
-          <div class="chat-live" id="chatLive" data-state="local">
-            <span class="dot" aria-hidden="true"></span>
-            <span id="chatLiveText">이 기기에만 저장</span>
-          </div>
           <button class="chat-notify" id="chatNotifyBtn" type="button" aria-pressed="false">🔔 알림 켜기</button>
         </div>
       </div>
@@ -2812,26 +2769,9 @@
     return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
   }
 
+  // 동기화 상태는 평소 화면에 띄우지 않는다. 설정 모달 안의 상세 줄(syncDetail)만 갱신한다.
   function updateSyncUI() {
-    updateChatLive();
-    var pill = document.getElementById("syncPill");
-    var text = document.getElementById("syncPillText");
     var detail = document.getElementById("syncDetail");
-
-    if (!syncCfg) {
-      pill.setAttribute("data-state", "local");
-      text.textContent = "이 기기에만 저장 중 · 눌러서 동기화 설정";
-    } else if (sync.busy) {
-      pill.setAttribute("data-state", "busy");
-      text.textContent = "동기화 중… (" + syncCfg.room + ")";
-    } else if (sync.err === "error") {
-      pill.setAttribute("data-state", "error");
-      text.textContent = "동기화 오류 · 눌러서 확인";
-    } else {
-      pill.setAttribute("data-state", "ok");
-      text.textContent = "동기화 연결됨 · " + (sync.lastOk ? timeText(sync.lastOk) : "대기") + " · " + syncCfg.room;
-    }
-
     if (!detail) return;
     if (!syncCfg) {
       detail.textContent = "동기화가 꺼져 있어 이 기기에만 저장합니다. 위 칸을 비우고 '연결하기'를 누르면 기본 방으로 다시 연결됩니다.";
@@ -2852,25 +2792,6 @@
       detail.appendChild(errLine);
     } else {
       detail.appendChild(document.createTextNode("마지막 동기화: " + (sync.lastOk ? timeText(sync.lastOk) : "아직 없음")));
-    }
-  }
-
-  function updateChatLive() {
-    var live = document.getElementById("chatLive");
-    var liveText = document.getElementById("chatLiveText");
-    if (!live || !liveText) return;
-    if (!syncCfg) {
-      live.setAttribute("data-state", "local");
-      liveText.textContent = "이 기기에만 저장";
-    } else if (sync.err === "error") {
-      live.setAttribute("data-state", "error");
-      liveText.textContent = "동기화 오류 · 메시지는 기기에 남아 있음";
-    } else if (sync.busy) {
-      live.setAttribute("data-state", "ok");
-      liveText.textContent = "동기화 중…";
-    } else {
-      live.setAttribute("data-state", "ok");
-      liveText.textContent = "실시간 공유 중 · " + (sync.lastOk ? chatHhmm(sync.lastOk) : "대기");
     }
   }
 
@@ -3052,7 +2973,6 @@
     });
 
     document.getElementById("openSettings").addEventListener("click", openSettings);
-    document.getElementById("syncPill").addEventListener("click", openSettings);
     document.getElementById("closeSettings").addEventListener("click", closeSettings);
 
     modal.addEventListener("click", function (ev) {
