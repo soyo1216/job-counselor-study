@@ -2307,8 +2307,7 @@
     input.value = "";
     chatAutoGrow(input);
     commit();
-    var list = document.getElementById("chatList");
-    if (list) list.scrollTop = list.scrollHeight;
+    chatScrollToBottom();
     input.focus();
   }
 
@@ -2321,6 +2320,19 @@
     rec.ts = Date.now();
     commit();
     toast("메시지를 삭제했습니다");
+  }
+
+  // 스터디 톡 목록을 최신 메시지(맨 아래)로 옮긴다.
+  // 탭을 막 열어 높이가 아직 잡히지 않았거나 메시지 DOM을 막 그린 순간에도
+  // 확실히 맨 아래에 닿도록 즉시, 다음 프레임(rAF), 다음 틱(setTimeout 0)에 한 번 더 맞춘다.
+  function chatScrollToBottom() {
+    function setBottom() {
+      var list = document.getElementById("chatList");
+      if (list) list.scrollTop = list.scrollHeight;
+    }
+    setBottom();
+    if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(setBottom);
+    setTimeout(setBottom, 0);
   }
 
   function renderChat() {
@@ -2373,7 +2385,7 @@
       }
     }
 
-    if (atBottom) list.scrollTop = list.scrollHeight;
+    if (atBottom) chatScrollToBottom();
     else list.scrollTop = prevTop;
   }
 
@@ -2937,7 +2949,11 @@
       window.scrollTo(0, tabsEl.offsetTop);
     }
     // 스터디 톡으로 오면 그 자리에서 읽은 것으로 본다(배지·제목 초기화)
-    if (name === "chat") chatRefresh();
+    // 그리고 언제 열어도 최신 메시지(맨 아래)부터 보이도록 스크롤을 내린다.
+    if (name === "chat") {
+      chatRefresh();
+      chatScrollToBottom();
+    }
   }
 
   function bindEvents() {
