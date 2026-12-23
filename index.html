@@ -1265,7 +1265,7 @@
     <div class="chat-wrap">
       <div class="chat-head">
         <div class="chat-who">
-          <span id="chatWhoEmoji" aria-hidden="true">🦊</span>
+          <span id="chatWhoEmoji" aria-hidden="true">🦌</span>
           <span id="chatWhoName">현호</span>
           <span class="tag">로 보내기</span>
         </div>
@@ -1825,7 +1825,7 @@
       var row = el("div", "member-row");
       var nameWrap = el("div", "member-name-wrap");
       nameWrap.appendChild(el("span", "member-dot"));
-      var genderEmoji = el("span", "member-emoji", idx === 0 ? "🦊" : "🐰");
+      var genderEmoji = el("span", "member-emoji", idx === 0 ? "🦌" : "🐰");
       genderEmoji.setAttribute("aria-hidden", "true");
       nameWrap.appendChild(genderEmoji);
       nameWrap.appendChild(el("span", "member-name", m.name));
@@ -2228,7 +2228,7 @@
      ======================================================= */
   var CHAT_TEXT_MAX = 500;
 
-  function memberEmoji(idx) { return idx > 0 ? "🐰" : "🦊"; }
+  function memberEmoji(idx) { return idx > 0 ? "🐰" : "🦌"; }
 
   function memberIndex(mid) {
     for (var i = 0; i < st.members.length; i++) {
