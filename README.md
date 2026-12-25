@@ -39,10 +39,18 @@
 ```json
 {
   "rules": {
-    "rooms": { ".read": true, ".write": true }
+    "rooms": { ".read": true, ".write": true },
+    "visits": {
+      "$room": {
+        ".read": false,
+        "$visitId": { ".write": "!data.exists()" }
+      }
+    }
   }
 }
 ```
+
+> `visits`는 접속 기록 전용이라 **읽기 비공개(`.read: false`)** 이고, **한 번 쓴 방문 칸은 다시 쓰거나 지울 수 없는 추가 전용(`.write: "!data.exists()"`)** 입니다. 앱과 브라우저에서는 읽을 수 없고, 기록 확인은 Firebase 콘솔에서만 됩니다.
 
 ### 2-2. 연결 확인 (설정할 것 없음)
 
@@ -123,7 +131,10 @@
 
 ## 5. 데이터
 
-- 저장 위치: 브라우저 localStorage (`jcs_web_state_v1`, `jcs_web_sync_v1`, `jcs_web_sync_off_v1`, `jcs_web_active_member_v1`, `jcs_web_chat_read_v1`, `jcs_web_chat_notify_v1`)
+- 저장 위치: 브라우저 localStorage (`jcs_web_state_v1`, `jcs_web_sync_v1`, `jcs_web_sync_off_v1`, `jcs_web_active_member_v1`, `jcs_web_chat_read_v1`, `jcs_web_chat_notify_v1`, `jcs_web_device_id_v1`)
 - 채팅은 같은 `jcs_web_state_v1` 안의 `chat` 칸에 메시지별 고유 키로 저장되고, 서버에서는 `rooms/{방}/chat` 아래에 쌓입니다.
+- 페이지를 열면 화면 표시 없이 서버의 최상위 `visits/{방}/{방문id}`에 접속 기록 한 줄이 남습니다 (`ts` 시각, `m` 스터디원 id, `n` 이름, `dev` mobile/desktop, `dt` 한국 시각, `did` 기기 id). 같은 탭에서 60초 안에 다시 열면 남기지 않으며, 동기화 쓰기는 PATCH로 해서 `rooms/{방}`의 다른 칸이나 `visits`를 지우지 않습니다.
+- `visits`는 비공개입니다. Firebase 규칙상 읽기(`.read: false`)가 막혀 있어 앱·브라우저에서는 내용을 볼 수 없고, 쓰기는 새 `방문id` 칸에 한 번만 허용(`.write: "!data.exists()"`, 추가 전용)되어 기존 기록을 덮어쓰거나 지울 수 없습니다. 기록 확인은 Firebase 콘솔에서만 됩니다.
+- `did`는 이 브라우저에 처음 열 때 `d_` + 영문·숫자 6자리(예: `d_k3x9ab`)로 한 번 만들어 `localStorage`의 `jcs_web_device_id_v1`에 계속 보관합니다. 그래서 화면에서 현호/동료 탭을 바꿔도 같은 기기·같은 브라우저에서 들어오면 같은 `did`가 남아, 다른 폰과 구분할 수 있습니다. 브라우저 저장소가 막혀 있으면 `unknown`이 남습니다.
 - 내 프로필(현호/동료/추가한 사람) 선택은 **기기마다 따로** 기억됩니다. (같은 방을 써도 각자 자기 프로필로 시작)
 - **⚙️ → 이 기기의 기록 모두 지우기**로 초기화할 수 있습니다. (서버 기록은 별도)
