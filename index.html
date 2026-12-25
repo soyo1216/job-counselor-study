@@ -1369,6 +1369,8 @@
   var DEVICE_KEY = "jcs_web_device_id_v1";
   var VISIT_GAP = 60000;
   var SYNC_INTERVAL = 5000;
+  // 디스코드 실시간 알림 중계(Apps Script 웹 앱). 디스코드 웹후크 URL은 여기 두지 않는다.
+  var NOTIFY_URL = "https://script.google.com/macros/s/AKfycbzeJbGF9_nLqOTzA_3AB6mOvxjGxST3jfleW3lNRPF5-S-or_ofJI2Wfb4H3ggkt1AW/exec";
 
   // 기본 동기화 서버 — 저장된 설정이 없으면 이 주소·방으로 바로 연결된다.
   var DEFAULT_SYNC = {
@@ -2305,13 +2307,15 @@
     var mid = getActiveId();
     var idx = memberIndex(mid);
     var name = idx >= 0 ? st.members[idx].name : "";
-    slot(st, "chat")[chatId()] = { m: mid, n: name, t: text, ts: Date.now() };
+    var rec = { m: mid, n: name, t: text, ts: Date.now() };
+    slot(st, "chat")[chatId()] = rec;
 
     input.value = "";
     chatAutoGrow(input);
     commit();
     chatScrollToBottom();
     input.focus();
+    sendNotify({ type: "chat", m: rec.m, n: rec.n, t: rec.t, dt: visitKstIso(rec.ts) });
   }
 
   function deleteChat(id) {
@@ -2816,6 +2820,20 @@
       "T" + pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes()) + ":" + pad2(d.getUTCSeconds()) + "+09:00";
   }
 
+  // 디스코드 알림은 fire-and-forget으로 보낸다. CORS 프리플라이트 없이(text/plain)
+  // 보내고 실패해도 조용히 넘어가 Firebase 저장·동기화를 방해하지 않는다.
+  function sendNotify(payload) {
+    try {
+      fetch(NOTIFY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function logVisit() {
     if (!syncCfg) return;
     var now = Date.now();
@@ -2851,6 +2869,7 @@
         body: JSON.stringify(rec),
         keepalive: true
       }).catch(function () {});
+      sendNotify({ type: "visit", m: mid, n: name, dev: dev, dt: rec.dt, did: rec.did });
     } catch (e4) {}
   }
 
