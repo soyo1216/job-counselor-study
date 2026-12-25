@@ -125,6 +125,5 @@
 
 - 저장 위치: 브라우저 localStorage (`jcs_web_state_v1`, `jcs_web_sync_v1`, `jcs_web_sync_off_v1`, `jcs_web_active_member_v1`, `jcs_web_chat_read_v1`, `jcs_web_chat_notify_v1`)
 - 채팅은 같은 `jcs_web_state_v1` 안의 `chat` 칸에 메시지별 고유 키로 저장되고, 서버에서는 `rooms/{방}/chat` 아래에 쌓입니다.
-- 페이지를 열면 화면 표시 없이 서버의 `rooms/{방}/visits/{방문id}`에 접속 기록 한 줄이 남습니다 (`ts` 시각, `m` 스터디원 id, `n` 이름, `dev` mobile/desktop, `dt` 한국 시각). 같은 탭에서 60초 안에 다시 열면 남기지 않으며, 동기화 쓰기는 PATCH로 해서 `visits` 칸을 지우지 않습니다.
 - 내 프로필(현호/동료/추가한 사람) 선택은 **기기마다 따로** 기억됩니다. (같은 방을 써도 각자 자기 프로필로 시작)
 - **⚙️ → 이 기기의 기록 모두 지우기**로 초기화할 수 있습니다. (서버 기록은 별도)
