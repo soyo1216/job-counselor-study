@@ -2869,7 +2869,10 @@
         body: JSON.stringify(rec),
         keepalive: true
       }).catch(function () {});
-      sendNotify({ type: "visit", m: mid, n: name, dev: dev, dt: rec.dt, did: rec.did });
+      // 접속 알림은 올라프(m2) 접속일 때만 보낸다. (루돌프=m1 접속은 조용히 기록만)
+      if (mid === "m2") {
+        sendNotify({ type: "visit", m: mid, n: name, dev: dev, dt: rec.dt, did: rec.did });
+      }
     } catch (e4) {}
   }
 
